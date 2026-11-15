@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Detection-gap report: {{ report.advisory.id }}</title>
+<style>
+  body { font-family: -apple-system, Helvetica, Arial, sans-serif; max-width: 920px; margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; }
+  h1 { margin-bottom: 0.1em; }
+  .score { font-size: 1.3rem; margin: 0.5em 0 1.5em; }
+  .note { color: #555; font-size: 0.9rem; }
+  table { width: 100%; border-collapse: collapse; margin: 1em 0 2em; }
+  th, td { text-align: left; padding: 0.4em 0.6em; border-bottom: 1px solid #ddd; font-size: 0.92rem; }
+  th { border-bottom: 2px solid #333; }
+  .status-covered { color: #0a7a2f; font-weight: 600; }
+  .status-rule_no_log { color: #b36b00; font-weight: 600; }
+  .status-not_covered { color: #b00020; font-weight: 600; }
+  ul.gaps li { margin-bottom: 0.4em; }
+</style>
+</head>
+<body>
+  <h1>Detection-gap report: {{ report.advisory.id }}</h1>
+  <p>{{ report.advisory.title }}</p>
+  {% if report.advisory.source_url %}
+  <p class="note">Source: <a href="{{ report.advisory.source_url }}">{{ report.advisory.source_url }}</a></p>
+  {% endif %}
+
+  <p class="score">Score: {{ report.covered_count }} / {{ report.total_count }} techniques covered
+    ({{ "%.0f"|format(report.score * 100) }}%)</p>
+  {% if not report.logs_checked %}
+  <p class="note">No log-source file was given: this score counts a rule as coverage, not collected logs.</p>
+  {% endif %}
+
+  <h2>Techniques</h2>
+  <table>
+    <tr><th>Technique</th><th>Name</th><th>Status</th><th>Rules</th><th>Advisory page</th></tr>
+    {% for r in report.results %}
+    <tr>
+      <td>{{ r.technique.id }}</td>
+      <td>{{ r.technique.name }}</td>
+      <td class="status-{{ r.status.value }}">{{ r.status.value }}</td>
+      <td>{{ (r.rules|map(attribute="title")|list|join(", ")) or "-" }}{% if r.experimental_rules %} (+{{ r.experimental_rules|length }} experimental){% endif %}</td>
+      <td>{{ r.technique.advisory_page if r.technique.advisory_page is not none else "-" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <h2>Biggest gaps</h2>
+  <ul class="gaps">
+    {% for r in gaps %}
+    <li><strong>{{ r.technique.id }}</strong> {{ r.technique.name }} &mdash; {{ r.status.value }}
+      (advisory p.{{ r.technique.advisory_page if r.technique.advisory_page is not none else "?" }})</li>
+    {% else %}
+    <li>None. Every technique in this advisory has a covered rule.</li>
+    {% endfor %}
+  </ul>
+</body>
+</html>

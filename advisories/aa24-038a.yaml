@@ -1,0 +1,394 @@
+# AA24-038A - "PRC State-Sponsored Actors Compromise and Maintain Persistent
+# Access to U.S. Critical Infrastructure" (Volt Typhoon), published 2024-02-07
+# by CISA, NSA, FBI, and partner agencies.
+#
+# Transcribed by hand from Appendix C: MITRE ATT&CK Tactics and Techniques
+# (Tables 5-17), using the PDF's own printed page numbers ("Page N of 45").
+# The advisory states it uses ATT&CK for Enterprise v14.
+#
+# Cross-check against MITRE's G1017 (Volt Typhoon) Navigator layer
+# (https://attack.mitre.org/groups/G1017/G1017-enterprise-layer.json, fetched
+# 2026-11-15, ATT&CK v20, layer v4.5):
+#
+# G1017 annotates each technique with which source report(s) it came from.
+# Of the 67 techniques below, 14 are NOT citation-tagged to this advisory
+# (AA24-038A) in the G1017 layer, even though they appear explicitly in this
+# advisory's own Appendix C table. Of those 14, five are missing from the
+# G1017 layer entirely, and nine are present but attributed only to other
+# reporting on this group:
+#   - Absent from G1017 entirely: T1070.001, T1070.009, T1110.002, T1563,
+#     T1021.007, T1550, T1078.004, T1048, T1588.005
+#   - Present in G1017 but attributed to other reports, not this advisory:
+#     T1583.003 (Lumen KVBotnet), T1555 (AA23-144A), T1082 (Lumen KVBotnet),
+#     T1074 (Microsoft May 2023), T1573 (Lumen KVBotnet)
+# This is the kind of gap the project exists to surface, not paper over:
+# the techniques below are transcribed as this advisory states them, and
+# this discrepancy is recorded rather than silently reconciled or dropped.
+# Separately, Navigator layers don't tag citations on parent techniques that
+# have tagged sub-techniques (T1059, T1552, T1560 below), so their absence
+# from the "present" list above is a layer-modeling artifact, not a gap.
+id: AA24-038A
+title: "PRC State-Sponsored Actors Compromise and Maintain Persistent Access to U.S. Critical Infrastructure"
+source_url: "https://www.cisa.gov/sites/default/files/2024-02/aa24-038a-jcsa-prc-state-sponsored-actors-compromise-us-critical-infrastructure_1.pdf"
+attack_version: "14"
+techniques:
+  # Table 5: Reconnaissance (p.37)
+  - id: T1592
+    name: "Gather Victim Host Information"
+    advisory_page: 37
+    tactic: reconnaissance
+    note: "Extensive pre-compromise web searches for victim host, identity, and network information."
+  - id: T1589
+    name: "Gather Victim Identity Information"
+    advisory_page: 37
+    tactic: reconnaissance
+    note: "Pre-compromise reconnaissance to learn about the target organization's staff."
+  - id: T1589.002
+    name: "Gather Victim Identity Information: Email Addresses"
+    advisory_page: 37
+    tactic: reconnaissance
+    note: "Targets the personal emails of key network and IT staff."
+  - id: T1590
+    name: "Gather Victim Network Information"
+    advisory_page: 37
+    tactic: reconnaissance
+    note: "Pre-compromise reconnaissance to learn about the target organization's network."
+  - id: T1591
+    name: "Gather Victim Org Information"
+    advisory_page: 37
+    tactic: reconnaissance
+    note: "Pre-compromise reconnaissance to learn about the target organization."
+  - id: T1593
+    name: "Search Open Websites/Domains"
+    advisory_page: 37
+    tactic: reconnaissance
+    note: "Web searches, including victim-owned sites, for host, identity, and network information."
+  - id: T1594
+    name: "Search Victim-Owned Websites"
+    advisory_page: 37
+    tactic: reconnaissance
+    note: "Web searches of victim-owned sites for host, identity, and network information."
+
+  # Table 6: Resource Development (p.38)
+  - id: T1583.003
+    name: "Acquire Infrastructure: Botnet"
+    advisory_page: 38
+    tactic: resource-development
+    note: "Multi-hop proxies for C2 built from VPSs or SOHO routers."
+  - id: T1584.005
+    name: "Compromise Infrastructure: Botnet"
+    advisory_page: 38
+    tactic: resource-development
+    note: "Used Cisco and NETGEAR end-of-life SOHO routers implanted with KV Botnet malware."
+  - id: T1584.004
+    name: "Compromise Infrastructure: Server"
+    advisory_page: 38
+    tactic: resource-development
+    note: "Redirected port traffic to convert a PRTG server into a proxy for C2 traffic."
+  - id: T1587.004
+    name: "Develop Capabilities: Exploits"
+    advisory_page: 38
+    tactic: resource-development
+    note: "Uses public exploit code and also discovers/exploits zero days."
+  - id: T1588.005
+    name: "Obtain Capabilities: Exploits"
+    advisory_page: 38
+    tactic: resource-development
+    note: "Uses public exploit code and also discovers/exploits zero days."
+
+  # Table 7: Initial Access (p.38)
+  - id: T1190
+    name: "Exploit Public-Facing Application"
+    advisory_page: 38
+    tactic: initial-access
+    note: "Commonly exploits Fortinet, Ivanti/Pulse Secure, NETGEAR, Citrix, and Cisco appliances."
+  - id: T1133
+    name: "External Remote Services"
+    advisory_page: 38
+    tactic: initial-access
+    note: "Uses VPN sessions to connect to victim environments."
+
+  # Table 8: Execution (p.39)
+  - id: T1059
+    name: "Command and Scripting Interpreter"
+    advisory_page: 39
+    tactic: execution
+    note: "Hands-on-keyboard execution via the command line."
+  - id: T1059.001
+    name: "Command and Scripting Interpreter: PowerShell"
+    advisory_page: 39
+    tactic: execution
+    note: "Executed clients via PowerShell."
+  - id: T1059.004
+    name: "Command and Scripting Interpreter: Unix Shell"
+    advisory_page: 39
+    tactic: execution
+    note: "BrightmetricAgent.exe CLI library can leverage PowerShell, WMI, and Z Shell."
+  - id: T1047
+    name: "Windows Management Instrumentation"
+    advisory_page: 39
+    tactic: execution
+    note: "Used WMIC commands."
+
+  # Table 9: Persistence (p.39)
+  - id: T1078
+    name: "Valid Accounts"
+    advisory_page: 39
+    tactic: persistence
+    note: "Primarily relies on valid credentials for persistence."
+
+  # Table 10: Privilege Escalation (p.39-40)
+  - id: T1068
+    name: "Exploitation for Privilege Escalation"
+    advisory_page: 39
+    tactic: privilege-escalation
+    note: "Obtains credentials from public-facing appliances after exploiting privilege escalation vulnerabilities."
+
+  # Table 11: Defense Evasion (p.40)
+  - id: T1006
+    name: "Direct Volume Access"
+    advisory_page: 40
+    tactic: defense-evasion
+    note: "Executed the Windows-native vssadmin command to create a volume shadow copy."
+  - id: T1070.009
+    name: "Indicator Removal: Clear Persistence"
+    advisory_page: 40
+    tactic: defense-evasion
+    note: "Selectively cleared Windows Event Logs, system logs, and other artifacts."
+  - id: T1070.001
+    name: "Indicator Removal: Clear Windows Event Logs"
+    advisory_page: 40
+    tactic: defense-evasion
+    note: "Selectively cleared Windows Event Logs, system logs, and other artifacts."
+  - id: T1070.004
+    name: "Indicator Removal: File Deletion"
+    advisory_page: 40
+    tactic: defense-evasion
+    note: "Created systeminfo.dat in C:\\Users\\Public\\Documents, then deleted it."
+  - id: T1036.005
+    name: "Masquerading: Match Legitimate Name or Location"
+    advisory_page: 40
+    tactic: defense-evasion
+    note: "Masqueraded file names while clearing logs and artifacts."
+  - id: T1112
+    name: "Modify Registry"
+    advisory_page: 40
+    tactic: defense-evasion
+    note: "Used netsh to create a PortProxy registry modification on the PRTG server."
+  - id: T1027.002
+    name: "Obfuscated Files or Information: Software Packing"
+    advisory_page: 40
+    tactic: defense-evasion
+    note: "Packed BrightmetricAgent.exe, SMSvcService.exe, and ScanLine with UPX."
+  - id: T1218
+    name: "System Binary Proxy Execution"
+    advisory_page: 40
+    tactic: defense-evasion
+    note: "Hands-on-keyboard use of native tools/processes (LOLBins) to maintain and expand access."
+
+  # Table 12: Credential Access (p.41)
+  - id: T1110.002
+    name: "Brute Force: Password Cracking"
+    advisory_page: 41
+    tactic: credential-access
+    note: "Exfiltrated NTDS.dit and the SYSTEM registry hive to crack passwords offline."
+  - id: T1555
+    name: "Credentials from Password Stores"
+    advisory_page: 41
+    tactic: credential-access
+    note: "Harvested browser-saved passwords, credit card details, and cookies."
+  - id: T1555.003
+    name: "Credentials from Password Stores: Credentials from Web Browsers"
+    advisory_page: 41
+    tactic: credential-access
+    note: "Targeted network administrator web browser history and stored credentials."
+  - id: T1003.001
+    name: "OS Credential Dumping: LSASS Memory"
+    advisory_page: 41
+    tactic: credential-access
+    note: "Used a DLL with MiniDump against the LSASS process to dump credentials."
+  - id: T1003.003
+    name: "OS Credential Dumping: NTDS"
+    advisory_page: 41
+    tactic: credential-access
+    note: "Prioritizes extracting the Active Directory database file (NTDS.dit)."
+  - id: T1552
+    name: "Unsecured Credentials"
+    advisory_page: 41
+    tactic: credential-access
+    note: "Obtained credentials insecurely stored on an appliance."
+  - id: T1552.004
+    name: "Unsecured Credentials: Private Keys"
+    advisory_page: 41
+    tactic: credential-access
+    note: "Accessed a Local State file containing the AES key used to encrypt Chrome-stored passwords."
+
+  # Table 13: Discovery (p.41-43)
+  - id: T1087.001
+    name: "Account Discovery: Local Account"
+    advisory_page: 41
+    tactic: discovery
+    note: "Executed net user and quser for user account information."
+  - id: T1010
+    name: "Application Window Discovery"
+    advisory_page: 42
+    tactic: discovery
+    note: "Created/accessed rult3uil.log on a Domain Controller, capturing window titles, keypresses, and command execution."
+  - id: T1217
+    name: "Browser Information Discovery"
+    advisory_page: 42
+    tactic: discovery
+    note: "Harvested browser-saved passwords history, credit card details, and cookies."
+  - id: T1083
+    name: "File and Directory Discovery"
+    advisory_page: 42
+    tactic: discovery
+    note: "Enumerated directories including vulnerability testing and facilities/construction data."
+  - id: T1654
+    name: "Log Enumeration"
+    advisory_page: 42
+    tactic: discovery
+    note: "Captured successful logon events."
+  - id: T1046
+    name: "Network Service Discovery"
+    advisory_page: 42
+    tactic: discovery
+    note: "Used commercial tools, LOTL utilities, and existing appliances for network service discovery."
+  - id: T1120
+    name: "Peripheral Device Discovery"
+    advisory_page: 42
+    tactic: discovery
+    note: "Obtained the victim's screen dimensions and display device information."
+  - id: T1069
+    name: "Permission Groups Discovery"
+    advisory_page: 42
+    tactic: discovery
+    note: "Used commercial tools, LOTL utilities, and existing appliances for group discovery."
+  - id: T1057
+    name: "Process Discovery"
+    advisory_page: 42
+    tactic: discovery
+    note: "Executed tasklist /v to gather a detailed process listing."
+  - id: T1012
+    name: "Query Registry"
+    advisory_page: 42
+    tactic: discovery
+    note: "Interacted with PuTTY by enumerating existing stored sessions."
+  - id: T1518
+    name: "Software Discovery"
+    advisory_page: 42
+    tactic: discovery
+    note: "Obtained the victim's list of installed applications."
+  - id: T1082
+    name: "System Information Discovery"
+    advisory_page: 42
+    tactic: discovery
+    note: "Used commercial tools, LOTL utilities, and existing appliances for system information discovery."
+  - id: T1614
+    name: "System Location Discovery"
+    advisory_page: 43
+    tactic: discovery
+    note: "Obtained the victim's system current locale."
+  - id: T1016.001
+    name: "System Network Configuration Discovery: Internet Connection Discovery"
+    advisory_page: 43
+    tactic: discovery
+    note: "Used ping to check connectivity and net start to list running services."
+  - id: T1033
+    name: "System Owner/User Discovery"
+    advisory_page: 43
+    tactic: discovery
+    note: "Used commercial tools, LOTL utilities, and existing appliances for user discovery."
+  - id: T1007
+    name: "System Service Discovery"
+    advisory_page: 43
+    tactic: discovery
+    note: "Used ping to check connectivity and net start to list running services."
+  - id: T1124
+    name: "System Time Discovery"
+    advisory_page: 43
+    tactic: discovery
+    note: "Obtained the victim's system timezone."
+
+  # Table 14: Lateral Movement (p.43-44)
+  - id: T1563
+    name: "Remote Service Session Hijacking"
+    advisory_page: 43
+    tactic: lateral-movement
+    note: "Had access to PuTTY profiles for water treatment plants, wells, substations, OT systems, and security devices."
+  - id: T1021.007
+    name: "Remote Services: Cloud Services"
+    advisory_page: 43
+    tactic: lateral-movement
+    note: "Anomalous Azure tenant login attempts, possibly using credentials stolen from NTDS.dit."
+  - id: T1021.001
+    name: "Remote Services: Remote Desktop Protocol"
+    advisory_page: 43
+    tactic: lateral-movement
+    note: "Moved laterally to the Domain Controller via an interactive RDP session using a domain admin account."
+  - id: T1550
+    name: "Use Alternate Authentication Material"
+    advisory_page: 44
+    tactic: lateral-movement
+    note: "May be capable of Pass the Hash or Pass the Ticket for lateral movement."
+  - id: T1078.004
+    name: "Valid Accounts: Cloud Accounts"
+    advisory_page: 44
+    tactic: lateral-movement
+    note: "Anomalous Azure tenant login attempts, possibly using credentials stolen from NTDS.dit."
+
+  # Table 15: Collection (p.44)
+  - id: T1560
+    name: "Archive Collected Data"
+    advisory_page: 44
+    tactic: collection
+    note: "Collected sensitive information from a file server into multiple zipped files."
+  - id: T1560.001
+    name: "Archive Collected Data: Archive via Utility"
+    advisory_page: 44
+    tactic: collection
+    note: "Compressed and archived extracted ntds.dit and registry files via a renamed rar.exe (ronf.exe)."
+  - id: T1074
+    name: "Data Staged"
+    advisory_page: 44
+    tactic: collection
+    note: "Accessed a History.zip in the Downloads folder, likely staged Chrome user-data for exfiltration."
+  - id: T1113
+    name: "Screen Capture"
+    advisory_page: 44
+    tactic: collection
+    note: "Obtained a screenshot using gdi32.dll and gdiplus.dll."
+
+  # Table 16: Command and Control (p.44-45)
+  - id: T1573
+    name: "Encrypted Channel"
+    advisory_page: 44
+    tactic: command-and-control
+    note: "Set up FRP clients on victim corporate infrastructure for covert C2 channels."
+  - id: T1105
+    name: "Ingress Tool Transfer"
+    advisory_page: 45
+    tactic: command-and-control
+    note: "Downloaded an outdated version of comsvcs.dll to a non-standard folder on a Domain Controller."
+  - id: T1090
+    name: "Proxy"
+    advisory_page: 45
+    tactic: command-and-control
+    note: "Set up FRP clients on victim corporate infrastructure for covert C2 channels."
+  - id: T1090.001
+    name: "Proxy: Internal Proxy"
+    advisory_page: 45
+    tactic: command-and-control
+    note: "Used netsh to create a PortProxy registry modification on the PRTG server."
+  - id: T1090.003
+    name: "Proxy: Multi-hop Proxy"
+    advisory_page: 45
+    tactic: command-and-control
+    note: "Multi-hop proxies for command-and-control infrastructure."
+
+  # Table 17: Exfiltration (p.45)
+  - id: T1048
+    name: "Exfiltration Over Alternative Protocol"
+    advisory_page: 45
+    tactic: exfiltration
+    note: "Exfiltrated files via Server Message Block (SMB)."

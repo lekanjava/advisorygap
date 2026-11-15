@@ -1,0 +1,27 @@
+# Detection-gap report: {{ report.advisory.id }}
+
+{{ report.advisory.title }}
+{% if report.advisory.source_url %}
+Source: {{ report.advisory.source_url }}
+{% endif %}
+
+**Score: {{ report.covered_count }} / {{ report.total_count }} techniques covered ({{ "%.0f"|format(report.score * 100) }}%)**
+{% if not report.logs_checked %}
+_No log-source file was given: this score counts a rule as coverage, not collected logs._
+{% endif %}
+
+## Techniques
+
+| Technique | Name | Status | Rules | Advisory page |
+|---|---|---|---|---|
+{% for r in report.results -%}
+| {{ r.technique.id }} | {{ r.technique.name }} | {{ r.status.value }} | {{ (r.rules|map(attribute="title")|list|join(", ")) or "-" }}{% if r.experimental_rules %} (+{{ r.experimental_rules|length }} experimental){% endif %} | {{ r.technique.advisory_page if r.technique.advisory_page is not none else "-" }} |
+{% endfor %}
+
+## Biggest gaps
+
+{% for r in gaps -%}
+- **{{ r.technique.id }}** {{ r.technique.name }} — {{ r.status.value }} (advisory p.{{ r.technique.advisory_page if r.technique.advisory_page is not none else "?" }})
+{% else -%}
+- None. Every technique in this advisory has a covered rule.
+{% endfor %}

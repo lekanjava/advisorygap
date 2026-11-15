@@ -1,0 +1,10 @@
+# Log sources a typical small organisation collects.
+# Each entry is matched against a Sigma rule's logsource block
+# (product / category / service). A field left out matches anything.
+sources:
+  - product: windows
+    category: process_creation
+  - product: windows
+    category: ps_script
+  - product: linux
+    category: auditd

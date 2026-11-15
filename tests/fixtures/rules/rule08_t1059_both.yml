@@ -1,0 +1,13 @@
+title: Encoded PowerShell Launched from cmd.exe
+id: 11111111-1111-1111-1111-111111111108
+status: stable
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    sel:
+        CommandLine|contains: '-enc'
+    condition: sel
+tags:
+    - attack.t1059
+    - attack.t1059.001

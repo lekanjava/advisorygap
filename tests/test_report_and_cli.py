@@ -1,0 +1,65 @@
+from pathlib import Path
+
+from gapcheck.advisory import load_advisory
+from gapcheck.cli import main
+from gapcheck.match import run_match
+from gapcheck.report import render_html, render_markdown
+from gapcheck.sigma_reader import read_rules
+
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+def test_render_markdown_contains_score_and_techniques():
+    advisory = load_advisory(FIXTURES / "advisory_sample.yaml")
+    rules = read_rules(FIXTURES / "rules")
+    report = run_match(advisory, rules, log_sources=None)
+    text = render_markdown(report)
+    assert "TEST-0001" in text
+    assert "T1486" in text
+    assert "4 / 5 techniques covered" in text
+
+
+def test_render_html_escapes_and_contains_table():
+    advisory = load_advisory(FIXTURES / "advisory_sample.yaml")
+    rules = read_rules(FIXTURES / "rules")
+    report = run_match(advisory, rules, log_sources=None)
+    html = render_html(report)
+    assert "<table>" in html
+    assert "T1059.001" in html
+
+
+def test_cli_writes_html_report(tmp_path):
+    out = tmp_path / "report.html"
+    rc = main([
+        "--advisory", str(FIXTURES / "advisory_sample.yaml"),
+        "--rules", str(FIXTURES / "rules"),
+        "--logs", str(FIXTURES / "logs_small_org.yaml"),
+        "--out", str(out),
+    ])
+    assert rc == 0
+    assert out.exists()
+    assert "rule_no_log" in out.read_text()
+
+
+def test_cli_writes_markdown_report(tmp_path):
+    out = tmp_path / "report.md"
+    rc = main([
+        "--advisory", str(FIXTURES / "advisory_sample.yaml"),
+        "--rules", str(FIXTURES / "rules"),
+        "--out", str(out),
+    ])
+    assert rc == 0
+    assert "# Detection-gap report" in out.read_text()
+
+
+def test_cli_rejects_bad_advisory(tmp_path, capsys):
+    bad = tmp_path / "bad.yaml"
+    bad.write_text("techniques:\n  - id: NOPE\n    name: Bad\n")
+    out = tmp_path / "report.html"
+    rc = main([
+        "--advisory", str(bad),
+        "--rules", str(FIXTURES / "rules"),
+        "--out", str(out),
+    ])
+    assert rc == 1
+    assert not out.exists()

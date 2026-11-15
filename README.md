@@ -1,0 +1,84 @@
+# gapcheck
+
+A detection-gap checker. It answers one question for a security team: of the attacker
+techniques named in a security advisory, which can your rules and your logs actually
+detect?
+
+Given an advisory's ATT&CK techniques, a folder of detection rules, and (optionally) a
+list of the log sources your organisation collects, `gapcheck` marks every technique:
+
+- **covered** - a rule exists, and its log source is collected (or no log file was given)
+- **rule_no_log** - a rule exists, but none of its log sources are collected
+- **not_covered** - no rule exists at all
+
+The middle status is the point of the tool: plenty of organisations own rules that can
+never fire because the logs they need aren't collected. `gapcheck` starts from a real
+government advisory and checks rules against the logs a team actually has, rather than
+reporting coverage in the abstract the way DeTT&CT or ATT&CK Navigator do.
+
+## Install
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+```
+
+Requires Python 3.11+. Dependencies: `pyyaml`, `pysigma`, `jinja2`; `pytest` for tests.
+
+## Use
+
+Point it at an advisory file, a folder of Sigma rules, and (optionally) a log-source
+file:
+
+```sh
+gapcheck \
+  --advisory advisories/aa24-038a.yaml \
+  --rules /path/to/sigma/rules \
+  --logs examples/logs-small-org.yaml \
+  --out report.html
+```
+
+`--rules` needs an actual folder of Sigma rule files - e.g. a local clone of
+[SigmaHQ/sigma](https://github.com/SigmaHQ/sigma)'s `rules/` directory. None are vendored
+into this repo. Drop `--logs` to get a rules-only score (a technique counts as covered
+as soon as a rule exists for it, regardless of logging). Output format is inferred from
+`--out`'s extension (`.md` or `.html`).
+
+To validate an advisory file's technique IDs against real MITRE ATT&CK data:
+
+```sh
+python scripts/fetch_attack_data.py --version 14.1   # match the advisory's own ATT&CK version
+gapcheck --advisory advisories/aa24-038a.yaml --rules ... --out report.html \
+  --attack-data data/enterprise-attack-v14.1.json
+```
+
+## Advisories
+
+- `advisories/aa24-038a.yaml` - [AA24-038A](https://www.cisa.gov/sites/default/files/2024-02/aa24-038a-jcsa-prc-state-sponsored-actors-compromise-us-critical-infrastructure_1.pdf),
+  the February 2024 CISA/NSA/FBI joint advisory on PRC state-sponsored (Volt Typhoon)
+  persistent access to U.S. critical infrastructure. 67 techniques, hand-transcribed from
+  the advisory's own Appendix C table (Tables 5-17), with page numbers, and cross-checked
+  against [MITRE's G1017 Navigator layer](https://attack.mitre.org/groups/G1017/G1017-enterprise-layer.json)
+  for the same actor - see the file's header comment for the discrepancies that
+  cross-check found, documented rather than silently merged away.
+
+## How it works, and its limits
+
+See [`docs/method.md`](docs/method.md): how the matching and sub-technique rollup work,
+and why a rule's ATT&CK tag is a claim and not proof of detection.
+
+## Tests
+
+```sh
+pytest
+```
+
+`tests/test_aa24_038a_advisory.py` validates the real advisory against ATT&CK data and
+is skipped automatically unless `data/enterprise-attack-v14.1.json` has been fetched
+(see above).
+
+## License
+
+Apache 2.0. See [`LICENSE`](LICENSE). See [`SECURITY.md`](SECURITY.md) to report a
+vulnerability and [`CITATION.cff`](CITATION.cff) to cite this project.

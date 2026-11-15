@@ -1,0 +1,12 @@
+title: Old Command Interpreter Rule
+id: 11111111-1111-1111-1111-111111111106
+status: deprecated
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    sel:
+        Image|endswith: '\cmd.exe'
+    condition: sel
+tags:
+    - attack.t1059

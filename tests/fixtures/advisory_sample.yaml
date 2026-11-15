@@ -1,0 +1,19 @@
+id: TEST-0001
+title: "Sample advisory for tests"
+source_url: "https://example.invalid/test-0001"
+techniques:
+  - id: T1059
+    name: "Command and Scripting Interpreter"
+    advisory_page: 3
+  - id: T1059.001
+    name: "Command and Scripting Interpreter: PowerShell"
+    advisory_page: 4
+  - id: T1003
+    name: "OS Credential Dumping"
+    advisory_page: 9
+  - id: T1021.002
+    name: "Remote Services: SMB/Windows Admin Shares"
+    advisory_page: 11
+  - id: T1486
+    name: "Data Encrypted for Impact"
+    advisory_page: 14

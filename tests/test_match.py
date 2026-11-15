@@ -1,0 +1,94 @@
+"""The ten-tiny-rules / five-technique advisory test the build guide asked for,
+with the expected result written out by hand.
+
+Advisory techniques: T1059, T1059.001, T1003, T1021.002, T1486.
+
+Rules (see tests/fixtures/rules/):
+  01  T1059            stable       windows/process_creation
+  02  T1059.001        stable       windows/ps_script
+  03  T1003.001        stable       windows/process_creation  (rolls up to T1003)
+  04  T1021.002        stable       windows/network_connection
+  05  T1486            experimental windows/file_event
+  06  T1059            deprecated   (excluded entirely)
+  07  T1070.004        stable       (unrelated to the advisory)
+  08  T1059 + T1059.001 stable      windows/process_creation
+  09  (no tags)        stable
+  10  T1021.002        stable       windows/registry_event
+
+Log file collects only windows/process_creation and windows/ps_script.
+"""
+from pathlib import Path
+
+from gapcheck.advisory import load_advisory
+from gapcheck.logs import load_log_sources
+from gapcheck.match import Status, run_match
+from gapcheck.sigma_reader import read_rules
+
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+def _load():
+    advisory = load_advisory(FIXTURES / "advisory_sample.yaml")
+    rules = read_rules(FIXTURES / "rules")
+    return advisory, rules
+
+
+def test_rules_only_mode_no_log_file():
+    advisory, rules = _load()
+    report = run_match(advisory, rules, log_sources=None)
+    statuses = {r.technique.id: r.status for r in report.results}
+
+    assert statuses == {
+        "T1059": Status.COVERED,
+        "T1059.001": Status.COVERED,
+        "T1003": Status.COVERED,
+        "T1021.002": Status.COVERED,
+        "T1486": Status.NOT_COVERED,  # only an experimental rule exists
+    }
+    assert report.covered_count == 4
+    assert report.total_count == 5
+
+
+def test_with_small_org_log_file():
+    advisory, rules = _load()
+    log_sources = load_log_sources(FIXTURES / "logs_small_org.yaml")
+    report = run_match(advisory, rules, log_sources=log_sources)
+    statuses = {r.technique.id: r.status for r in report.results}
+
+    assert statuses == {
+        "T1059": Status.COVERED,
+        "T1059.001": Status.COVERED,
+        "T1003": Status.COVERED,
+        "T1021.002": Status.RULE_NO_LOG,  # rules exist, but only for logs this org lacks
+        "T1486": Status.NOT_COVERED,
+    }
+    assert report.covered_count == 3
+    assert report.total_count == 5
+
+
+def test_deprecated_rule_excluded_from_matches():
+    advisory, rules = _load()
+    report = run_match(advisory, rules, log_sources=None)
+    t1059 = next(r for r in report.results if r.technique.id == "T1059")
+    titles = {r.title for r in t1059.rules}
+    # rule01 (direct), rule02 (T1059.001 rolls up to parent), rule08 (both) -
+    # but never the deprecated rule06, even though it's tagged T1059 too.
+    assert "Old Command Interpreter Rule" not in titles
+    assert len(t1059.rules) == 3
+
+
+def test_unrelated_and_untagged_rules_never_match():
+    advisory, rules = _load()
+    report = run_match(advisory, rules, log_sources=None)
+    all_matched_titles = {r.title for result in report.results for r in result.rules}
+    assert "Log File Deletion" not in all_matched_titles
+    assert "Generic Suspicious Login" not in all_matched_titles
+
+
+def test_experimental_rule_tracked_but_not_counted():
+    advisory, rules = _load()
+    report = run_match(advisory, rules, log_sources=None)
+    t1486 = next(r for r in report.results if r.technique.id == "T1486")
+    assert t1486.status == Status.NOT_COVERED
+    assert t1486.rules == []
+    assert len(t1486.experimental_rules) == 1

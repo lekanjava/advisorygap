@@ -1,0 +1,12 @@
+title: Mass File Extension Rename Indicative of Ransomware
+id: 11111111-1111-1111-1111-111111111105
+status: experimental
+logsource:
+    product: windows
+    category: file_event
+detection:
+    sel:
+        TargetFilename|endswith: '.locked'
+    condition: sel
+tags:
+    - attack.t1486
