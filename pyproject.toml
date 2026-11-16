@@ -7,7 +7,7 @@ name = "gapcheck"
 version = "0.1.0"
 description = "Checks which ATT&CK techniques in a security advisory your detection rules and logs can actually cover"
 readme = "README.md"
-license = { text = "Apache-2.0" }
+license = "Apache-2.0"
 requires-python = ">=3.11"
 dependencies = [
     "pyyaml>=6.0",
