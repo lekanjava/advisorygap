@@ -75,16 +75,24 @@ data repo started using git tags (v14.1 onward) - e.g. `--version 13.1` for
   own "Appendix: MITRE ATT&CK Techniques" (Table 2), with page numbers, and cross-checked
   against CISA's own companion STIX feed for this advisory - see the file's header comment
   for the one-technique discrepancy that cross-check found (T1070 vs. T1564).
+- `advisories/aa23-129a.yaml` - [AA23-129A](https://www.cisa.gov/sites/default/files/2023-05/aa23-129a_snake_malware_1.pdf),
+  the May 2023 CISA/NSA/FBI/international advisory on the Snake implant, attributed to
+  Center 16 of Russia's FSB (Turla) - a different actor from the other two advisories here.
+  48 techniques, hand-transcribed from the advisory's own "MITRE ATT&CK Techniques" appendix,
+  with page numbers. The appendix's own first row, `T0840`, is deliberately excluded: it's
+  an ATT&CK for ICS technique, not Enterprise, despite the advisory's claim just above the
+  table to use "the MITRE ATT&CK for Enterprise framework" - see the file's header comment.
 
-## Results: SigmaHQ vs. two Volt Typhoon advisories
+## Results: SigmaHQ vs. three advisories, two actors
 
 Run against the real [SigmaHQ/sigma](https://github.com/SigmaHQ/sigma) rules repository
 (3,164 rules, cloned 2026-11-16):
 
-| Advisory | Techniques | Rules only | With `examples/logs-small-org.yaml` |
-|---|---|---|---|
-| `aa24-038a.yaml` | 67 | **56 / 67 (84%)** | **47 / 67 (70%)** |
-| `aa23-144a.yaml` | 19 | **17 / 19 (89%)** | **16 / 19 (84%)** |
+| Advisory | Actor | Techniques | Rules only | With `examples/logs-small-org.yaml` |
+|---|---|---|---|---|
+| `aa24-038a.yaml` | Volt Typhoon (PRC) | 67 | **56 / 67 (84%)** | **47 / 67 (70%)** |
+| `aa23-144a.yaml` | Volt Typhoon (PRC) | 19 | **17 / 19 (89%)** | **16 / 19 (84%)** |
+| `aa23-129a.yaml` | Snake / Turla (Russia FSB) | 48 | **39 / 48 (81%)** | **32 / 48 (67%)** |
 
 **AA24-038A**: 9 techniques drop from *covered* to **rule_no_log** once a small
 organisation's actual log collection is checked - a rule exists, but not for a log source
@@ -101,6 +109,12 @@ has rules, but none tagged for a log source this org collects, so it drops to
 `rule_no_log` once logs are checked. `T1070.001` is `not_covered` in AA24-038A's rules-only
 run too - the same real SigmaHQ gap shows up independently of which advisory names it.
 
+**AA23-129A**: a different actor doesn't mean a different coverage picture. SigmaHQ's
+score drops further here (81% to 67%) than for either Volt Typhoon advisory, driven mostly
+by command-and-control techniques (`T1104`, `T1132.002`, `T1573.001`, `T1573.002`) that
+have no SigmaHQ rule at all - C2-protocol-level detections are generally weaker across
+SigmaHQ than host-side ones, regardless of which actor an advisory is about.
+
 ## How it works, and its limits
 
 See [`docs/method.md`](docs/method.md): how the matching and sub-technique rollup work,
@@ -112,9 +126,10 @@ and why a rule's ATT&CK tag is a claim and not proof of detection.
 pytest
 ```
 
-`tests/test_aa24_038a_advisory.py` and `tests/test_aa23_144a_advisory.py` validate the
-real advisories against ATT&CK data and are skipped automatically unless the matching
-`data/enterprise-attack-v{14.1,13.1}.json` files have been fetched (see above).
+`tests/test_aa24_038a_advisory.py`, `tests/test_aa23_144a_advisory.py`, and
+`tests/test_aa23_129a_advisory.py` validate the real advisories against ATT&CK data and
+are skipped automatically unless the matching `data/enterprise-attack-v{14.1,13.1}.json`
+files have been fetched (see above; both AA23-144A and AA23-129A validate against v13.1).
 
 ## License
 

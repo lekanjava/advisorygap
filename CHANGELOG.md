@@ -8,17 +8,27 @@
   AA23-144A's own appendix table (Table 2), with page numbers. Cross-checked against
   CISA's own companion STIX feed for this advisory; one discrepancy found (T1070 vs.
   T1564) and documented in the file rather than silently merged.
-- `tests/test_aa23_144a_advisory.py`: validates the new advisory against ATT&CK v13.1
-  (the version it states it used).
+- `advisories/aa23-129a.yaml`: 48 ATT&CK techniques hand-transcribed from CISA advisory
+  AA23-129A's own appendix ("Hunting Russian Intelligence 'Snake' Malware" - Center 16
+  of Russia's FSB/Turla, a different actor from the other two advisories). The appendix's
+  own 49th entry, T0840, is excluded and documented: it's an ATT&CK for ICS technique, not
+  Enterprise.
+- `tests/test_aa23_144a_advisory.py` and `tests/test_aa23_129a_advisory.py`: validate the
+  two new advisories against ATT&CK v13.1 (the version both state they used).
 - `scripts/fetch_attack_data.py` now also fetches pre-v14.1 ATT&CK releases, which
   predate the STIX data repo's use of git tags, by falling back to the versioned
   filename on that repo's `master` branch.
 
 ### Results
 
-Run against the real SigmaHQ ruleset and AA23-144A's 19 techniques: 17/19 (89%) covered
-on rules alone, 16/19 (84%) with `examples/logs-small-org.yaml`. See the README's
-Results section for the two advisories side by side.
+Run against the real SigmaHQ ruleset:
+
+| Advisory | Actor | Rules only | With logs |
+|---|---|---|---|
+| AA23-144A | Volt Typhoon (PRC) | 17/19 (89%) | 16/19 (84%) |
+| AA23-129A | Snake / Turla (Russia FSB) | 39/48 (81%) | 32/48 (67%) |
+
+See the README's Results section for all three advisories side by side.
 
 ## v0.1.0 - 2026-11-16
 
