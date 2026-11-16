@@ -63,6 +63,24 @@ gapcheck --advisory advisories/aa24-038a.yaml --rules ... --out report.html \
   for the same actor - see the file's header comment for the discrepancies that
   cross-check found, documented rather than silently merged away.
 
+## Results: SigmaHQ vs. AA24-038A
+
+Run against the real [SigmaHQ/sigma](https://github.com/SigmaHQ/sigma) rules repository
+(3,164 rules, cloned 2026-11-16) and the 67 ATT&CK techniques in `advisories/aa24-038a.yaml`:
+
+| Mode | Score |
+|---|---|
+| Rules only (no log file) | **56 / 67 (84%)** |
+| With `examples/logs-small-org.yaml` | **47 / 67 (70%)** |
+
+9 techniques drop from *covered* to **rule_no_log** once a small organisation's actual
+log collection is checked - a rule exists, but not for a log source this org has. Most of
+those 9 are cloud-identity techniques (AWS/Azure/Bitbucket rules needing cloud audit logs
+the example log file doesn't list) and `T1059.004` (Unix Shell execution), whose matching
+Sigma rules are tagged `logsource: linux / process_creation`, not `linux / auditd` - a
+reminder that the log-source match is on exact category strings, and a collector's own
+label for "we get Linux logs" has to line up with how the rules describe their need.
+
 ## How it works, and its limits
 
 See [`docs/method.md`](docs/method.md): how the matching and sub-technique rollup work,
