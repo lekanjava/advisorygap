@@ -3,10 +3,10 @@ message: "If you use gapcheck, please cite it as below."
 title: "gapcheck: a detection-gap checker for security advisories"
 type: software
 version: 0.1.0
-date-released: 2026-11-15
+date-released: 2026-11-16
 license: Apache-2.0
-repository-code: "https://github.com/REPLACE_ME/gapcheck"
+repository-code: "https://github.com/lekanjava/gapcheck"
 authors:
-  - given-names: "REPLACE_ME"
-    family-names: "REPLACE_ME"
+  - given-names: "Olamilekan Jamiu"
+    family-names: "Akande"
     email: sakariyahabdulhazeem@gmail.com
