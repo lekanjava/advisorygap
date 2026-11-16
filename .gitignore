@@ -11,3 +11,4 @@ report.md
 data/*.json
 .DS_Store
 .claude/
+*.pdf

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -24,11 +25,25 @@ DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 
 def fetch(version: str | None, out: Path | None) -> None:
-    ref = f"v{version}" if version else "master"
-    url = f"{RAW_BASE}/{ref}/enterprise-attack/enterprise-attack.json"
-    print(f"fetching {url}")
-    with urllib.request.urlopen(url) as resp:  # noqa: S310 - fixed, trusted host
-        data = json.load(resp)
+    # Releases v14.1 onward are tagged (v{VERSION}/enterprise-attack/enterprise-attack.json).
+    # Older releases (pre-14.0) have no tag; they're versioned filenames checked straight
+    # into master instead (enterprise-attack/enterprise-attack-{VERSION}.json). Try the tag
+    # first, fall back to the versioned filename.
+    urls = [f"{RAW_BASE}/master/enterprise-attack/enterprise-attack.json"] if not version else [
+        f"{RAW_BASE}/v{version}/enterprise-attack/enterprise-attack.json",
+        f"{RAW_BASE}/master/enterprise-attack/enterprise-attack-{version}.json",
+    ]
+    data = None
+    for url in urls:
+        print(f"fetching {url}")
+        try:
+            with urllib.request.urlopen(url) as resp:  # noqa: S310 - fixed, trusted host
+                data = json.load(resp)
+            break
+        except urllib.error.HTTPError as exc:
+            if exc.code != 404 or url is urls[-1]:
+                raise
+            print(f"  not found, trying fallback")
 
     dest = out or DATA_DIR / (f"enterprise-attack-v{version}.json" if version else "enterprise-attack.json")
     dest.parent.mkdir(parents=True, exist_ok=True)

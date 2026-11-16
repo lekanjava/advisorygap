@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased (v0.2 in progress)
+
+### Added
+
+- `advisories/aa23-144a.yaml`: 19 ATT&CK techniques hand-transcribed from CISA advisory
+  AA23-144A's own appendix table (Table 2), with page numbers. Cross-checked against
+  CISA's own companion STIX feed for this advisory; one discrepancy found (T1070 vs.
+  T1564) and documented in the file rather than silently merged.
+- `tests/test_aa23_144a_advisory.py`: validates the new advisory against ATT&CK v13.1
+  (the version it states it used).
+- `scripts/fetch_attack_data.py` now also fetches pre-v14.1 ATT&CK releases, which
+  predate the STIX data repo's use of git tags, by falling back to the versioned
+  filename on that repo's `master` branch.
+
+### Results
+
+Run against the real SigmaHQ ruleset and AA23-144A's 19 techniques: 17/19 (89%) covered
+on rules alone, 16/19 (84%) with `examples/logs-small-org.yaml`. See the README's
+Results section for the two advisories side by side.
+
 ## v0.1.0 - 2026-11-16
 
 First release.

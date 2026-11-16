@@ -45,13 +45,20 @@ into this repo. Drop `--logs` to get a rules-only score (a technique counts as c
 as soon as a rule exists for it, regardless of logging). Output format is inferred from
 `--out`'s extension (`.md` or `.html`).
 
-To validate an advisory file's technique IDs against real MITRE ATT&CK data:
+To validate an advisory file's technique IDs against real MITRE ATT&CK data, fetch the
+ATT&CK version *that advisory itself states it used* (`attack_version` in the advisory
+file) - not always latest, since technique IDs get revoked/merged between releases:
 
 ```sh
-python scripts/fetch_attack_data.py --version 14.1   # match the advisory's own ATT&CK version
+python scripts/fetch_attack_data.py --version 14.1   # aa24-038a.yaml used ATT&CK v14
 gapcheck --advisory advisories/aa24-038a.yaml --rules ... --out report.html \
   --attack-data data/enterprise-attack-v14.1.json
 ```
+
+`fetch_attack_data.py` works for any release, including ones from before ATT&CK's STIX
+data repo started using git tags (v14.1 onward) - e.g. `--version 13.1` for
+`aa23-144a.yaml`, which falls back to the versioned filename checked into that repo's
+`master` branch instead of a tag.
 
 ## Advisories
 
@@ -62,24 +69,37 @@ gapcheck --advisory advisories/aa24-038a.yaml --rules ... --out report.html \
   against [MITRE's G1017 Navigator layer](https://attack.mitre.org/groups/G1017/G1017-enterprise-layer.json)
   for the same actor - see the file's header comment for the discrepancies that
   cross-check found, documented rather than silently merged away.
+- `advisories/aa23-144a.yaml` - [AA23-144A](https://media.defense.gov/2023/May/24/2003229517/-1/-1/0/CSA_PRC_State_Sponsored_Cyber_Living_off_the_Land_v1.1.PDF),
+  the May 2023 CISA/NSA/FBI joint advisory on the same actor (Volt Typhoon), an earlier and
+  much narrower report than AA24-038A. 19 techniques, hand-transcribed from the advisory's
+  own "Appendix: MITRE ATT&CK Techniques" (Table 2), with page numbers, and cross-checked
+  against CISA's own companion STIX feed for this advisory - see the file's header comment
+  for the one-technique discrepancy that cross-check found (T1070 vs. T1564).
 
-## Results: SigmaHQ vs. AA24-038A
+## Results: SigmaHQ vs. two Volt Typhoon advisories
 
 Run against the real [SigmaHQ/sigma](https://github.com/SigmaHQ/sigma) rules repository
-(3,164 rules, cloned 2026-11-16) and the 67 ATT&CK techniques in `advisories/aa24-038a.yaml`:
+(3,164 rules, cloned 2026-11-16):
 
-| Mode | Score |
-|---|---|
-| Rules only (no log file) | **56 / 67 (84%)** |
-| With `examples/logs-small-org.yaml` | **47 / 67 (70%)** |
+| Advisory | Techniques | Rules only | With `examples/logs-small-org.yaml` |
+|---|---|---|---|
+| `aa24-038a.yaml` | 67 | **56 / 67 (84%)** | **47 / 67 (70%)** |
+| `aa23-144a.yaml` | 19 | **17 / 19 (89%)** | **16 / 19 (84%)** |
 
-9 techniques drop from *covered* to **rule_no_log** once a small organisation's actual
-log collection is checked - a rule exists, but not for a log source this org has. Most of
-those 9 are cloud-identity techniques (AWS/Azure/Bitbucket rules needing cloud audit logs
-the example log file doesn't list) and `T1059.004` (Unix Shell execution), whose matching
-Sigma rules are tagged `logsource: linux / process_creation`, not `linux / auditd` - a
-reminder that the log-source match is on exact category strings, and a collector's own
-label for "we get Linux logs" has to line up with how the rules describe their need.
+**AA24-038A**: 9 techniques drop from *covered* to **rule_no_log** once a small
+organisation's actual log collection is checked - a rule exists, but not for a log source
+this org has. Most of those 9 are cloud-identity techniques (AWS/Azure/Bitbucket rules
+needing cloud audit logs the example log file doesn't list) and `T1059.004` (Unix Shell
+execution), whose matching Sigma rules are tagged `logsource: linux / process_creation`,
+not `linux / auditd` - a reminder that the log-source match is on exact category strings,
+and a collector's own label for "we get Linux logs" has to line up with how the rules
+describe their need.
+
+**AA23-144A**: `T1070.001` (Clear Windows Event Logs) and `T1110.003` (Password Spraying)
+have no matching rule at all in SigmaHQ, even on rules alone. `T1090.002` (External Proxy)
+has rules, but none tagged for a log source this org collects, so it drops to
+`rule_no_log` once logs are checked. `T1070.001` is `not_covered` in AA24-038A's rules-only
+run too - the same real SigmaHQ gap shows up independently of which advisory names it.
 
 ## How it works, and its limits
 
@@ -92,9 +112,9 @@ and why a rule's ATT&CK tag is a claim and not proof of detection.
 pytest
 ```
 
-`tests/test_aa24_038a_advisory.py` validates the real advisory against ATT&CK data and
-is skipped automatically unless `data/enterprise-attack-v14.1.json` has been fetched
-(see above).
+`tests/test_aa24_038a_advisory.py` and `tests/test_aa23_144a_advisory.py` validate the
+real advisories against ATT&CK data and are skipped automatically unless the matching
+`data/enterprise-attack-v{14.1,13.1}.json` files have been fetched (see above).
 
 ## License
 
