@@ -36,6 +36,11 @@
 - `scripts/build_results_table.py` and `docs/results.md`: the full 3-advisory x
   3-rule-format results matrix, generated from the real rule sets rather than
   hand-transcribed, so it doesn't drift from them.
+- `docs/comparison.md`: a written comparison against DeTT&CT and ATT&CK Navigator,
+  checked against DeTT&CT's actual wiki (its detection/visibility/data-source-quality
+  scoring scales) rather than written from memory - including what DeTT&CT does that
+  gapcheck doesn't (its five-dimension data-source quality score; gapcheck's log check
+  is binary, not graded).
 
 ### Results
 

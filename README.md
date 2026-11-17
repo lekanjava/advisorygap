@@ -146,6 +146,11 @@ cross-format "which SIEM is better" comparison.
 See [`docs/method.md`](docs/method.md): how the matching and sub-technique rollup work,
 and why a rule's ATT&CK tag is a claim and not proof of detection.
 
+See [`docs/comparison.md`](docs/comparison.md) for how gapcheck relates to
+[DeTT&CT](https://github.com/rabobank-cdc/DeTTECT) and
+[ATT&CK Navigator](https://github.com/mitre-attack/attack-navigator) - written plainly
+about what gapcheck doesn't do that DeTT&CT's own manual scoring model does.
+
 ## Tests
 
 ```sh
