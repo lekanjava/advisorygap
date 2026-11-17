@@ -1,0 +1,15 @@
+name: Generic Suspicious Network Connection
+id: 44444444-4444-4444-4444-444444444444
+version: 1
+creation_date: '2024-01-01'
+modification_date: '2024-01-01'
+author: Test
+status: production
+type: Hunting
+description: A generic rule with no MITRE ATT&CK mapping at all.
+data_source:
+    - Sysmon EventID 3
+product:
+    - Splunk Enterprise Security
+category: network
+security_domain: network

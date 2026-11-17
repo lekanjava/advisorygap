@@ -1,0 +1,20 @@
+[metadata]
+creation_date = "2024/03/01"
+maturity = "production"
+updated_date = "2024/03/01"
+
+[rule]
+author = ["Test"]
+description = "A generic rule with no MITRE ATT&CK mapping at all."
+from = "now-9m"
+index = ["logs-endpoint.events.network-*"]
+language = "kql"
+license = "Elastic License v2"
+name = "Generic Suspicious Network Connection"
+risk_score = 21
+rule_id = "55555555-5555-5555-5555-555555555555"
+severity = "low"
+type = "query"
+query = '''
+event.category : "network"
+'''

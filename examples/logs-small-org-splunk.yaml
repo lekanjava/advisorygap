@@ -1,0 +1,32 @@
+# Log sources a typical small organisation collects, in Splunk's own
+# vocabulary (see gapcheck/splunk_reader.py): product from the rule's own
+# `product` list, category from `data_source`, service from the rule's own
+# top-level `category` field ("endpoint", "network", etc).
+#
+# Every real rule in splunk/security_content lists the same three products
+# ("Splunk Enterprise", "Splunk Enterprise Security", "Splunk Cloud") on
+# every rule (checked 2026-11-17), so product never actually discriminates
+# between rules - what matters is data_source and service. The data sources
+# below are the most common ones in that repo that don't require a
+# third-party EDR (CrowdStrike) or a cloud log source - a Windows fleet with
+# Sysmon, native Windows Security auditing, and PowerShell script block
+# logging, i.e. a "small org" setup.
+sources:
+  - product: "Splunk Enterprise"
+    category: "Sysmon EventID 1"
+    service: endpoint
+  - product: "Splunk Enterprise"
+    category: "Sysmon EventID 11"
+    service: endpoint
+  - product: "Splunk Enterprise"
+    category: "Sysmon EventID 13"
+    service: endpoint
+  - product: "Splunk Enterprise"
+    category: "Sysmon EventID 7"
+    service: endpoint
+  - product: "Splunk Enterprise"
+    category: "Windows Event Log Security 4688"
+    service: endpoint
+  - product: "Splunk Enterprise"
+    category: "Powershell Script Block Logging 4104"
+    service: endpoint

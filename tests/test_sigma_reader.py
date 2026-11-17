@@ -41,5 +41,5 @@ def test_rule_without_tags_has_no_techniques():
 def test_logsource_fields_captured():
     rules = read_rules(FIXTURES)
     ps_rule = next(r for r in rules if r.title == "Suspicious PowerShell Script Block")
-    assert ps_rule.logsource_product == "windows"
-    assert ps_rule.logsource_category == "ps_script"
+    assert ps_rule.logsource_products == frozenset({"windows"})
+    assert ps_rule.logsource_categories == frozenset({"ps_script"})

@@ -17,7 +17,7 @@ from enum import Enum
 
 from .advisory import Advisory, AdvisoryTechnique
 from .logs import LogSource, rule_log_available
-from .sigma_reader import SigmaRule
+from .rules import DetectionRule
 
 
 class Status(str, Enum):
@@ -30,8 +30,8 @@ class Status(str, Enum):
 class TechniqueResult:
     technique: AdvisoryTechnique
     status: Status
-    rules: list[SigmaRule]
-    experimental_rules: list[SigmaRule]
+    rules: list[DetectionRule]
+    experimental_rules: list[DetectionRule]
 
 
 @dataclass(frozen=True)
@@ -53,13 +53,13 @@ class GapReport:
         return self.covered_count / self.total_count if self.total_count else 0.0
 
 
-def _rules_for_technique(tid: str, rules: list[SigmaRule]) -> list[SigmaRule]:
+def _rules_for_technique(tid: str, rules: list[DetectionRule]) -> list[DetectionRule]:
     return [r for r in rules if tid in r.techniques]
 
 
 def run_match(
     advisory: Advisory,
-    rules: list[SigmaRule],
+    rules: list[DetectionRule],
     log_sources: list[LogSource] | None = None,
 ) -> GapReport:
     results = []

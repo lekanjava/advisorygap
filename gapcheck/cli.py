@@ -2,6 +2,9 @@
 
     gapcheck --advisory advisories/aa24-038a.yaml --rules ./sigma/rules \
              --logs examples/logs-small-org.yaml --out report.html
+
+    gapcheck --advisory advisories/aa24-038a.yaml --rules ./detection-rules/rules \
+             --rules-format elastic --out report.html
 """
 from __future__ import annotations
 
@@ -11,16 +14,30 @@ from pathlib import Path
 
 from .advisory import AdvisoryError, load_advisory
 from .attack_data import load_attack_data
+from .elastic_reader import read_rules as read_elastic_rules
 from .logs import load_log_sources
 from .match import run_match
 from .report import render_html, render_markdown
-from .sigma_reader import read_rules
+from .sigma_reader import read_rules as read_sigma_rules
+from .splunk_reader import read_rules as read_splunk_rules
+
+READERS = {
+    "sigma": read_sigma_rules,
+    "elastic": read_elastic_rules,
+    "splunk": read_splunk_rules,
+}
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="gapcheck", description="Detection-gap checker")
     parser.add_argument("--advisory", required=True, help="path to the advisory YAML file")
-    parser.add_argument("--rules", required=True, help="path to a folder of Sigma rules")
+    parser.add_argument("--rules", required=True, help="path to a folder of detection rules")
+    parser.add_argument(
+        "--rules-format",
+        choices=sorted(READERS),
+        default="sigma",
+        help="rule format in --rules: sigma (default), elastic, or splunk",
+    )
     parser.add_argument("--logs", help="path to a log-source YAML file (optional)")
     parser.add_argument(
         "--attack-data",
@@ -44,7 +61,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 1
 
-    rules = read_rules(args.rules)
+    rules = READERS[args.rules_format](args.rules)
     log_sources = load_log_sources(args.logs) if args.logs else None
 
     report = run_match(advisory, rules, log_sources)

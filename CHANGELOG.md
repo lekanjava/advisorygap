@@ -18,17 +18,38 @@
 - `scripts/fetch_attack_data.py` now also fetches pre-v14.1 ATT&CK releases, which
   predate the STIX data repo's use of git tags, by falling back to the versioned
   filename on that repo's `master` branch.
+- `gapcheck/rules.py`: a common `DetectionRule` shape every reader produces, with each
+  log-source axis as a *set* of acceptable values rather than one value, since Elastic
+  and Splunk rules can each be satisfied by several log sources where a Sigma rule only
+  ever has one. `gapcheck/logs.py`'s matching is now set-membership instead of equality
+  (a no-op change in behaviour for existing Sigma rules and log files).
+- `gapcheck/elastic_reader.py`: reads [elastic/detection-rules](https://github.com/elastic/detection-rules)
+  TOML files (stdlib `tomllib`, no new dependency) - `metadata.maturity`, `rule.index`,
+  and the `[[rule.threat]]` / `[[rule.threat.technique]]` / `[[rule.threat.technique.subtechnique]]`
+  MITRE mapping.
+- `gapcheck/splunk_reader.py`: reads [splunk/security_content](https://github.com/splunk/security_content)
+  YAML detections - `status`, `mitre_attack_id`, `data_source`, `product`, `category`.
+- `--rules-format {sigma,elastic,splunk}` CLI flag (default `sigma`) selects the reader.
+- `examples/logs-small-org-elastic.yaml` and `examples/logs-small-org-splunk.yaml`: the
+  most common log sources in each real rule set (checked 2026-11-17), in that format's
+  own vocabulary - not a hand-guessed equivalent of the Sigma example file.
+- `scripts/build_results_table.py` and `docs/results.md`: the full 3-advisory x
+  3-rule-format results matrix, generated from the real rule sets rather than
+  hand-transcribed, so it doesn't drift from them.
 
 ### Results
 
-Run against the real SigmaHQ ruleset:
+Run against the real SigmaHQ, elastic/detection-rules, and splunk/security_content
+rulesets (cloned 2026-11-16/17):
 
-| Advisory | Actor | Rules only | With logs |
-|---|---|---|---|
-| AA23-144A | Volt Typhoon (PRC) | 17/19 (89%) | 16/19 (84%) |
-| AA23-129A | Snake / Turla (Russia FSB) | 39/48 (81%) | 32/48 (67%) |
+| Advisory | Actor | Sigma | Elastic | Splunk |
+|---|---|---|---|---|
+| AA24-038A | Volt Typhoon (PRC) | 56/67 (84%) | 49/67 (73%) | 51/67 (76%) |
+| AA23-144A | Volt Typhoon (PRC) | 17/19 (89%) | 19/19 (100%) | 19/19 (100%) |
+| AA23-129A | Snake / Turla (Russia FSB) | 39/48 (81%) | 40/48 (83%) | 37/48 (77%) |
 
-See the README's Results section for all three advisories side by side.
+(Rules-only scores; see `docs/results.md` for the with-logs numbers too, and the README's
+Results sections for the full discussion - no rule format wins on every advisory.)
 
 ## v0.1.0 - 2026-11-16
 

@@ -1,0 +1,38 @@
+[metadata]
+creation_date = "2024/01/10"
+maturity = "production"
+updated_date = "2024/06/01"
+
+[rule]
+author = ["Test"]
+description = "Detects suspicious PowerShell execution."
+from = "now-9m"
+index = ["winlogbeat-*", "logs-windows.powershell*"]
+language = "kql"
+license = "Elastic License v2"
+name = "Suspicious PowerShell Execution"
+risk_score = 47
+rule_id = "11111111-1111-1111-1111-111111111111"
+severity = "medium"
+type = "query"
+query = '''
+event.category : "process" and process.name : "powershell.exe"
+'''
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+
+[[rule.threat.technique]]
+id = "T1059"
+name = "Command and Scripting Interpreter"
+reference = "https://attack.mitre.org/techniques/T1059/"
+
+[[rule.threat.technique.subtechnique]]
+id = "T1059.001"
+name = "PowerShell"
+reference = "https://attack.mitre.org/techniques/T1059/001/"
+
+[rule.threat.tactic]
+id = "TA0002"
+name = "Execution"
+reference = "https://attack.mitre.org/tactics/TA0002/"

@@ -1,0 +1,33 @@
+[metadata]
+creation_date = "2024/02/01"
+maturity = "development"
+updated_date = "2024/02/01"
+
+[rule]
+author = ["Test"]
+description = "Detects a web shell being dropped by a web server process."
+from = "now-9m"
+index = ["logs-endpoint.events.file-*"]
+language = "eql"
+license = "Elastic License v2"
+name = "Web Shell Creation By Web Server Process"
+risk_score = 47
+rule_id = "33333333-3333-3333-3333-333333333333"
+severity = "medium"
+type = "eql"
+query = '''
+file where event.type == "creation" and process.name in ("w3wp.exe", "httpd")
+'''
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+
+[[rule.threat.technique]]
+id = "T1505.003"
+name = "Server Software Component: Web Shell"
+reference = "https://attack.mitre.org/techniques/T1505/003/"
+
+[rule.threat.tactic]
+id = "TA0003"
+name = "Persistence"
+reference = "https://attack.mitre.org/tactics/TA0003/"
