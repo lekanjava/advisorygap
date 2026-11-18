@@ -49,6 +49,12 @@ Drop `--logs` to get a rules-only score (a technique counts as covered as soon a
 exists for it, regardless of logging). Output format is inferred from `--out`'s extension
 (`.md` or `.html`).
 
+Add `--navigator-layer report.layer.json` to also write an
+[ATT&CK Navigator](https://github.com/mitre-attack/attack-navigator) layer JSON file,
+coloring each technique by its gapcheck status - open it in Navigator alongside (or
+instead of) the Markdown/HTML report. See `docs/comparison.md` for how this relates to
+a DeTT&CT-produced layer.
+
 To validate an advisory file's technique IDs against real MITRE ATT&CK data, fetch the
 ATT&CK version *that advisory itself states it used* (`attack_version` in the advisory
 file) - not always latest, since technique IDs get revoked/merged between releases:

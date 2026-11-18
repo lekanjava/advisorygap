@@ -5,6 +5,9 @@
 
     gapcheck --advisory advisories/aa24-038a.yaml --rules ./detection-rules/rules \
              --rules-format elastic --out report.html
+
+    gapcheck --advisory advisories/aa24-038a.yaml --rules ./sigma/rules \
+             --out report.html --navigator-layer report.layer.json
 """
 from __future__ import annotations
 
@@ -17,6 +20,7 @@ from .attack_data import load_attack_data
 from .elastic_reader import read_rules as read_elastic_rules
 from .logs import load_log_sources
 from .match import run_match
+from .navigator import write_layer
 from .report import render_html, render_markdown
 from .sigma_reader import read_rules as read_sigma_rules
 from .splunk_reader import read_rules as read_splunk_rules
@@ -45,6 +49,10 @@ def build_parser() -> argparse.ArgumentParser:
         "(see scripts/fetch_attack_data.py)",
     )
     parser.add_argument("--out", required=True, help="output report path (.md or .html)")
+    parser.add_argument(
+        "--navigator-layer",
+        help="also write an ATT&CK Navigator layer JSON file to this path (optional)",
+    )
     return parser
 
 
@@ -75,6 +83,11 @@ def main(argv: list[str] | None = None) -> int:
         f"{advisory.id}: {report.covered_count}/{report.total_count} techniques covered "
         f"({report.score:.0%}) [{mode}] -> {out_path}"
     )
+
+    if args.navigator_layer:
+        write_layer(report, args.navigator_layer)
+        print(f"navigator layer -> {args.navigator_layer}")
+
     return 0
 
 

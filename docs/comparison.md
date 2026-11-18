@@ -71,12 +71,18 @@ anyone's judgment call, and re-answer automatically as the rule set and advisory
 both grow - which is how `docs/results.md` was built: generated from real rule sets by
 `scripts/build_results_table.py`, not hand-scored.
 
-## Not yet connected: Navigator layers
+## Navigator layer export
 
-gapcheck doesn't currently emit a Navigator-compatible layer JSON, even though its
-per-technique status would map onto one directly (`covered`/`rule_no_log`/`not_covered`
-as three colors, same as a DeTT&CT-produced layer). This would be a natural
-interchange point - a gapcheck report could be opened and annotated further in the same
-Navigator a DeTT&CT user already has open - but it's not implemented, and isn't
-promised here as a committed next step; it would need its own JSON output format,
-color-mapping decisions, and tests.
+`--navigator-layer <path>` writes a Navigator-compatible layer JSON file alongside the
+report: `covered`/`rule_no_log`/`not_covered` as three fixed colors, no score or
+gradient (`gapcheck/navigator.py`), per the
+[v4.5 layer spec](https://github.com/mitre-attack/attack-navigator/blob/main/layers/spec/v4.5/layerformat.md).
+A gapcheck result can be opened and annotated further in the same Navigator a DeTT&CT
+user already has open - the natural interchange point between the two tools.
+
+One deliberate simplification: each technique entry omits `tactic`. gapcheck's advisory
+files record that a technique was named, not which tactic it was invoked under for that
+specific mention, and the v4.5 spec states that when `tactic` is absent "the annotations
+for the technique will appear under every tactic the technique belongs to" - so the
+color still shows up correctly everywhere that technique appears on the matrix, just
+without picking one tactic column over another.

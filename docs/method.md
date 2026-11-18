@@ -34,6 +34,13 @@ collapses back to exactly the old single-value behaviour. Each reader's mapping 
 three axes is a judgment call, documented in that reader's own docstring:
 `gapcheck/sigma_reader.py`, `gapcheck/elastic_reader.py`, `gapcheck/splunk_reader.py`.
 
+## Navigator layer output
+
+`--navigator-layer <path>` (see `gapcheck/navigator.py`) writes the same per-technique
+status as an ATT&CK Navigator v4.5 layer JSON - a fixed color per status, no score or
+gradient. See `docs/comparison.md` for the one simplification this makes (no `tactic`
+field per technique) and why it doesn't change what the layer shows.
+
 ## Limits
 
 - **A tag is a claim, not proof.** A rule's `attack.*` tags are the rule author's

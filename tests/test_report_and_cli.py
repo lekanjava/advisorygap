@@ -52,6 +52,20 @@ def test_cli_writes_markdown_report(tmp_path):
     assert "# Detection-gap report" in out.read_text()
 
 
+def test_cli_writes_navigator_layer(tmp_path):
+    out = tmp_path / "report.html"
+    layer_out = tmp_path / "report.layer.json"
+    rc = main([
+        "--advisory", str(FIXTURES / "advisory_sample.yaml"),
+        "--rules", str(FIXTURES / "rules"),
+        "--out", str(out),
+        "--navigator-layer", str(layer_out),
+    ])
+    assert rc == 0
+    assert layer_out.exists()
+    assert "enterprise-attack" in layer_out.read_text()
+
+
 def test_cli_rejects_bad_advisory(tmp_path, capsys):
     bad = tmp_path / "bad.yaml"
     bad.write_text("techniques:\n  - id: NOPE\n    name: Bad\n")

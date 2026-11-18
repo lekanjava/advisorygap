@@ -41,6 +41,12 @@
   scoring scales) rather than written from memory - including what DeTT&CT does that
   gapcheck doesn't (its five-dimension data-source quality score; gapcheck's log check
   is binary, not graded).
+- `gapcheck/navigator.py` and `--navigator-layer <path>`: writes an ATT&CK Navigator
+  v4.5 layer JSON file alongside the report, coloring each technique by its gapcheck
+  status (`covered` / `rule_no_log` / `not_covered`), checked against the real v4.5
+  spec rather than written from memory. Each technique entry deliberately omits
+  `tactic`, since gapcheck's advisory files don't record which tactic a technique was
+  invoked under - documented in the module and in `docs/comparison.md`.
 
 ### Results
 
