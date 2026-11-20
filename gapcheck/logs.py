@@ -7,6 +7,24 @@ Elastic rules; Splunk's literal product/data_source strings for Splunk
 rules). A rule can offer more than one acceptable value per axis (e.g. an
 Elastic rule's several index patterns), so a log source "has" a rule's data
 if its own single value is *one of* the rule's - see gapcheck/rules.py.
+
+An entry can optionally carry a `device_completeness` score, 0-5, using
+DeTT&CT's own scale and wording for that one dimension of its five-dimension
+data-source quality score
+(https://github.com/rabobank-cdc/DeTTECT/wiki/Data-quality-scoring):
+
+  0  None       do not know / not documented / not applicable
+  1  Poor       available from 1-25% of devices
+  2  Fair       available from 26-50% of devices
+  3  Good       available from 51-75% of devices
+  4  Very good  available from 76-99% of devices
+  5  Excellent  available for 100% of devices
+
+This is deliberately one of DeTT&CT's five dimensions, not all of them -
+data field completeness, timeliness, consistency, and retention still aren't
+tracked here at all (see docs/comparison.md). An entry that omits this field
+is treated as fully available (score 5), so files written before this field
+existed behave exactly as they did before.
 """
 from __future__ import annotations
 
@@ -19,12 +37,15 @@ import yaml
 if TYPE_CHECKING:
     from .rules import DetectionRule
 
+_FULL_COMPLETENESS = 5
+
 
 @dataclass(frozen=True)
 class LogSource:
     product: str | None = None
     category: str | None = None
     service: str | None = None
+    device_completeness: int | None = None
 
     def matches(self, rule: "DetectionRule") -> bool:
         """A log source "has" a rule's data only if every field the log
@@ -36,18 +57,37 @@ class LogSource:
             and (self.service is None or self.service in rule.logsource_services)
         )
 
+    @property
+    def completeness(self) -> int:
+        return self.device_completeness if self.device_completeness is not None else _FULL_COMPLETENESS
+
 
 def load_log_sources(path: str | Path) -> list[LogSource]:
     raw = yaml.safe_load(Path(path).read_text()) or {}
-    return [
-        LogSource(
-            product=entry.get("product"),
-            category=entry.get("category"),
-            service=entry.get("service"),
+    sources = []
+    for entry in raw.get("sources", []):
+        completeness = entry.get("device_completeness")
+        if completeness is not None and not (0 <= completeness <= 5):
+            raise ValueError(
+                f"{path}: device_completeness must be 0-5, got {completeness!r}"
+            )
+        sources.append(
+            LogSource(
+                product=entry.get("product"),
+                category=entry.get("category"),
+                service=entry.get("service"),
+                device_completeness=completeness,
+            )
         )
-        for entry in raw.get("sources", [])
-    ]
+    return sources
+
+
+def rule_log_quality(rule: "DetectionRule", log_sources: list[LogSource]) -> int | None:
+    """The best device_completeness score among log sources that match this
+    rule, or None if no log source matches it at all."""
+    matching = [source.completeness for source in log_sources if source.matches(rule)]
+    return max(matching) if matching else None
 
 
 def rule_log_available(rule: "DetectionRule", log_sources: list[LogSource]) -> bool:
-    return any(source.matches(rule) for source in log_sources)
+    return rule_log_quality(rule, log_sources) is not None

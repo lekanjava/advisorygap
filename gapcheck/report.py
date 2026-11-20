@@ -8,7 +8,12 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from .match import GapReport, Status
 
 _TEMPLATES_DIR = Path(__file__).parent / "templates"
-_STATUS_ORDER = {Status.NOT_COVERED: 0, Status.RULE_NO_LOG: 1, Status.COVERED: 2}
+_STATUS_ORDER = {
+    Status.NOT_COVERED: 0,
+    Status.RULE_NO_LOG: 1,
+    Status.RULE_LOW_QUALITY_LOG: 2,
+    Status.COVERED: 3,
+}
 
 
 def _biggest_gaps(report: GapReport, limit: int = 10) -> list:

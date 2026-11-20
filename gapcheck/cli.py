@@ -44,6 +44,15 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--logs", help="path to a log-source YAML file (optional)")
     parser.add_argument(
+        "--min-device-completeness",
+        type=int,
+        choices=range(6),
+        default=0,
+        help="minimum device_completeness (0-5, DeTT&CT's scale) a log source needs to "
+        "count as covered rather than rule_low_quality_log; default 0 means any "
+        "collected log source counts, regardless of its rating. No effect without --logs.",
+    )
+    parser.add_argument(
         "--attack-data",
         help="path to MITRE's enterprise-attack.json, used to validate the advisory "
         "(see scripts/fetch_attack_data.py)",
@@ -72,7 +81,7 @@ def main(argv: list[str] | None = None) -> int:
     rules = READERS[args.rules_format](args.rules)
     log_sources = load_log_sources(args.logs) if args.logs else None
 
-    report = run_match(advisory, rules, log_sources)
+    report = run_match(advisory, rules, log_sources, min_device_completeness=args.min_device_completeness)
 
     out_path = Path(args.out)
     rendered = render_markdown(report) if out_path.suffix == ".md" else render_html(report)

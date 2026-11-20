@@ -66,10 +66,19 @@ def test_legend_has_one_entry_per_status():
     advisory, rules = _load()
     report = run_match(advisory, rules, log_sources=None)
     layer = build_layer(report)
-    assert len(layer["legendItems"]) == 3
+    assert len(layer["legendItems"]) == 4
     labels = {item["label"] for item in layer["legendItems"]}
     assert "covered" in labels
     assert "not covered" in labels
+
+
+def test_low_quality_log_status_gets_its_own_color():
+    advisory, rules = _load()
+    log_sources = load_log_sources(FIXTURES / "logs_small_org_graded.yaml")
+    report = run_match(advisory, rules, log_sources=log_sources, min_device_completeness=3)
+    layer = build_layer(report)
+    by_id = {t["techniqueID"]: t["color"] for t in layer["techniques"]}
+    assert by_id["T1003"] not in {by_id["T1059"], by_id["T1021.002"], by_id["T1486"]}
 
 
 def test_write_layer_produces_valid_json_file(tmp_path):

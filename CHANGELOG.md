@@ -47,6 +47,17 @@
   spec rather than written from memory. Each technique entry deliberately omits
   `tactic`, since gapcheck's advisory files don't record which tactic a technique was
   invoked under - documented in the module and in `docs/comparison.md`.
+- Graded log-source quality: a log-source entry can carry an optional
+  `device_completeness` rating (0-5), using DeTT&CT's own scale and percentage bands
+  for that one dimension of its five-dimension data-source quality score (checked
+  against DeTT&CT's actual wiki, not written from memory). New status
+  `rule_low_quality_log` and `--min-device-completeness` flag (default 0, which
+  reproduces the old binary collected/not-collected behaviour exactly, so no existing
+  log file or result changes unless the flag is raised). Wired through `match.py`,
+  both report templates, and `gapcheck/navigator.py`'s layer colors/legend. This
+  narrows - not closes - the gap `docs/comparison.md` flagged against DeTT&CT: one of
+  its five quality dimensions is now modeled, the other four (data field completeness,
+  timeliness, consistency, retention) still aren't.
 
 ### Results
 

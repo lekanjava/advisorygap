@@ -51,14 +51,17 @@ scoping is the closer analog to this, but it isn't built around a specific repor
 way gapcheck's advisory files are - it maps to "techniques used by this threat actor"
 in general, not "techniques this specific advisory named, on this specific page."
 
-**gapcheck's log check is coarser, on purpose, and that's a real limitation.**
-DeTT&CT's five-dimension data-source quality score captures things gapcheck doesn't
-track at all: how complete the device coverage is, whether the right fields are
-present, how fresh the data is, how consistent collection is, how long it's retained.
-gapcheck's log-source match is binary - a log source is either listed in the org's file
-or it isn't (see `docs/method.md`'s own limits section on this). A log source at 20%
-device coverage and one at 100% both count as simply "collected" to gapcheck. This is
-the main thing DeTT&CT does that gapcheck doesn't, and it isn't a small thing.
+**gapcheck's log check is narrower than DeTT&CT's, and four-fifths of that is still a
+real limitation.** DeTT&CT's five-dimension data-source quality score covers device
+completeness, data field completeness, timeliness, consistency, and retention. gapcheck
+now models exactly one of those - `device_completeness`, 0-5, using DeTT&CT's own
+percentage bands for the scale (`gapcheck/logs.py`), surfaced as a `rule_low_quality_log`
+status when a collected source is rated below `--min-device-completeness`. The other
+four dimensions - whether the right fields are present, how fresh the data is, how
+consistent collection is, how long it's retained - still aren't tracked at all. A log
+source at 20% device coverage and one at 100% are now distinguishable if rated; whether
+the right *fields* are present on either one is not (see `docs/method.md`'s own limits
+section on this).
 
 ## What gapcheck adds that neither of them does
 

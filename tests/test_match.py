@@ -85,6 +85,34 @@ def test_unrelated_and_untagged_rules_never_match():
     assert "Generic Suspicious Login" not in all_matched_titles
 
 
+def test_min_device_completeness_zero_matches_old_behaviour():
+    # default min_device_completeness=0: any collected log source counts,
+    # regardless of its device_completeness rating - the pre-grading behaviour.
+    advisory, rules = _load()
+    log_sources = load_log_sources(FIXTURES / "logs_small_org_graded.yaml")
+    report = run_match(advisory, rules, log_sources=log_sources)
+    statuses = {r.technique.id: r.status for r in report.results}
+    assert statuses["T1003"] == Status.COVERED  # process_creation, completeness 2, but threshold is 0
+
+
+def test_low_quality_log_below_threshold():
+    advisory, rules = _load()
+    log_sources = load_log_sources(FIXTURES / "logs_small_org_graded.yaml")
+    report = run_match(advisory, rules, log_sources=log_sources, min_device_completeness=3)
+    statuses = {r.technique.id: r.status for r in report.results}
+
+    assert statuses == {
+        # T1059 also matches rule02 (tagged T1059.001, rolled up to T1059 too), whose
+        # ps_script source is rated 5 - so the rollup itself lifts T1059 to covered.
+        "T1059": Status.COVERED,
+        "T1059.001": Status.COVERED,  # rule02's ps_script, completeness 5 >= 3
+        "T1003": Status.RULE_LOW_QUALITY_LOG,  # only matches via rule03's process_creation, completeness 2 < 3
+        "T1021.002": Status.RULE_NO_LOG,  # no matching source at all
+        "T1486": Status.NOT_COVERED,
+    }
+    assert report.covered_count == 2
+
+
 def test_experimental_rule_tracked_but_not_counted():
     advisory, rules = _load()
     report = run_match(advisory, rules, log_sources=None)

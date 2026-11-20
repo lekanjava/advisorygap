@@ -66,6 +66,19 @@ def test_cli_writes_navigator_layer(tmp_path):
     assert "enterprise-attack" in layer_out.read_text()
 
 
+def test_cli_min_device_completeness_flags_low_quality_log(tmp_path):
+    out = tmp_path / "report.md"
+    rc = main([
+        "--advisory", str(FIXTURES / "advisory_sample.yaml"),
+        "--rules", str(FIXTURES / "rules"),
+        "--logs", str(FIXTURES / "logs_small_org_graded.yaml"),
+        "--min-device-completeness", "3",
+        "--out", str(out),
+    ])
+    assert rc == 0
+    assert "rule_low_quality_log" in out.read_text()
+
+
 def test_cli_rejects_bad_advisory(tmp_path, capsys):
     bad = tmp_path / "bad.yaml"
     bad.write_text("techniques:\n  - id: NOPE\n    name: Bad\n")

@@ -25,12 +25,14 @@ from .match import GapReport, Status
 
 _COLORS: dict[Status, str] = {
     Status.COVERED: "#8ec843",
+    Status.RULE_LOW_QUALITY_LOG: "#ffe066",
     Status.RULE_NO_LOG: "#ffc766",
     Status.NOT_COVERED: "#e8595a",
 }
 
 _LEGEND_LABELS: dict[Status, str] = {
     Status.COVERED: "covered",
+    Status.RULE_LOW_QUALITY_LOG: "rule exists, log quality below threshold",
     Status.RULE_NO_LOG: "rule exists, log not collected",
     Status.NOT_COVERED: "not covered",
 }

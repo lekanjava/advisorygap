@@ -18,9 +18,23 @@
 4. **Without a log-source file**, a technique is `covered` as soon as any non-deprecated,
    non-experimental rule tags it — this is a "rules exist" check, not a detection check.
 5. **With a log-source file**, a technique is `covered` only if at least one matching
-   rule's log source also appears in that file. If rules exist but none of their log
-   sources are collected, the technique is `rule_no_log`. If no rule exists at all, it is
-   `not_covered`.
+   rule's log source also appears in that file, at or above `--min-device-completeness`
+   (default 0, see below). If a matching log source is collected but every matching rule's
+   best log source is rated below that threshold, the technique is `rule_low_quality_log`.
+   If rules exist but none of their log sources are collected at all, it is `rule_no_log`.
+   If no rule exists at all, it is `not_covered`.
+
+## Log-source quality grading
+
+A log-source entry can optionally carry a `device_completeness` rating, 0-5, using
+DeTT&CT's own scale for that one dimension of its five-dimension data-source quality
+score (`gapcheck/logs.py`'s own docstring has the exact bands). `--min-device-completeness`
+sets the threshold a matching log source must meet to count as `covered` rather than
+`rule_low_quality_log`; the default, 0, means any collected source counts regardless of
+its rating - the behaviour from before this field existed, unchanged. This models one of
+DeTT&CT's five dimensions (device completeness); the other four - data field
+completeness, timeliness, consistency, retention - still aren't tracked (see
+`docs/comparison.md`).
 
 ## Log source, per rule format
 

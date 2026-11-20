@@ -8,7 +8,9 @@ Given an advisory's ATT&CK techniques, a folder of detection rules, and (optiona
 list of the log sources your organisation collects, `gapcheck` marks every technique:
 
 - **covered** - a rule exists, and its log source is collected (or no log file was given)
-- **rule_no_log** - a rule exists, but none of its log sources are collected
+- **rule_low_quality_log** - a rule exists, a log source is collected, but it's rated
+  below the quality threshold you set (see `--min-device-completeness` below)
+- **rule_no_log** - a rule exists, but none of its log sources are collected at all
 - **not_covered** - no rule exists at all
 
 The middle status is the point of the tool: plenty of organisations own rules that can
@@ -48,6 +50,14 @@ real rule sets are vendored into this repo - clone whichever you want to check a
 Drop `--logs` to get a rules-only score (a technique counts as covered as soon as a rule
 exists for it, regardless of logging). Output format is inferred from `--out`'s extension
 (`.md` or `.html`).
+
+Add `--min-device-completeness {0-5}` to grade, not just binary-check, each collected
+log source - using DeTT&CT's own 0-5 "device completeness" scale (`device_completeness:`
+in a log-source file entry, optional). The default, 0, reproduces the old binary
+behaviour exactly: any collected source counts. Raise it and a source rated below the
+threshold drops a technique to `rule_low_quality_log` instead of `covered`. This models
+one of DeTT&CT's five data-source quality dimensions - see `docs/comparison.md` for
+which four it still doesn't.
 
 Add `--navigator-layer report.layer.json` to also write an
 [ATT&CK Navigator](https://github.com/mitre-attack/attack-navigator) layer JSON file,

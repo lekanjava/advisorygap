@@ -1,0 +1,7 @@
+sources:
+  - product: windows
+    category: process_creation
+    device_completeness: 2
+  - product: windows
+    category: ps_script
+    device_completeness: 5
