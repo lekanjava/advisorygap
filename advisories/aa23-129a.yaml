@@ -192,6 +192,8 @@ techniques:
     note: "Adversaries may establish persistence and elevate privileges by using an installer to trigger the execution of malicious content."
   - id: T1547.006
     name: "Dynamic Linker Hijacking"
+    attack_name: "Boot or Logon Autostart Execution: Kernel Modules and Extensions"
+    label_note: 'The advisory''s own table (p.46) labels T1547.006 "Dynamic Linker Hijacking" (which is T1574.006), but in ATT&CK v13.1 T1547.006 is Kernel Modules and Extensions. Kept the advisory''s ID, which fits Snake''s kernel-driver persistence.'
     advisory_page: 46
     tactic: persistence
     note: "Adversaries may execute their own malicious payloads by hijacking environment variables the dynamic linker uses to load shared libraries."
@@ -202,6 +204,8 @@ techniques:
     note: "Adversaries may abuse inter-process communication (IPC) mechanisms for local code or command execution."
   - id: T1560.003
     name: "Archive Collected Data"
+    attack_name: "Archive Collected Data: Archive via Custom Method"
+    label_note: 'The advisory''s own table (p.46) gives only the parent technique''s name for this sub-technique ID.'
     advisory_page: 46
     tactic: collection
     note: "An adversary may compress and/or encrypt data that is collected prior to exfiltration."

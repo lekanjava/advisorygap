@@ -16,6 +16,13 @@
   32/48 (67%) to 34/48 (71%); AA23-144A unchanged. The v0.1.0 result below used the
   old file.
 
+- Three advisory entries whose printed name doesn't match their own ID in the advisory
+  PDF itself (AA24-038A p.38 T1583.003; AA23-129A p.46 T1547.006 and T1560.003) are now
+  documented: the advisory's label is kept in `name`, ATT&CK's name is recorded in
+  `attack_name`, with a `label_note`. Matching uses IDs, so no score changes.
+  `tests/test_advisory_names.py` now checks every technique name against ATT&CK, so a
+  mismatch can't pass silently.
+
 ### Added
 
 - `advisories/aa23-144a.yaml`: 19 ATT&CK techniques hand-transcribed from CISA advisory

@@ -72,6 +72,8 @@ techniques:
   # Table 6: Resource Development (p.38)
   - id: T1583.003
     name: "Acquire Infrastructure: Botnet"
+    attack_name: "Acquire Infrastructure: Virtual Private Server"
+    label_note: 'The advisory''s own table (p.38) labels T1583.003 "Acquire Infrastructure: Botnet", but in ATT&CK v14.1 T1583.003 is Virtual Private Server (Botnet is T1583.005). Kept the advisory''s ID, which matches its own text ("composed of VPSs", p.9).'
     advisory_page: 38
     tactic: resource-development
     note: "Multi-hop proxies for C2 built from VPSs or SOHO routers."
