@@ -14,7 +14,7 @@ repo - clone them yourself and pass their paths:
 
 Any of the three --*-rules flags can be omitted to skip that rule set. Each
 rule set is matched with no log file, and again with the log-source file
-for its own ecosystem (examples/logs-small-org-{sigma,elastic,splunk}.yaml).
+for its own ecosystem (examples/logs-small-org.yaml for Sigma, examples/logs-small-org-{elastic,splunk}.yaml for the others).
 """
 from __future__ import annotations
 
@@ -110,7 +110,7 @@ def render(cells: list[Cell]) -> str:
     lines.append(
         "Rules-only and with-logs numbers are not comparable *across* rule formats as a "
         "verdict on which ecosystem is \"better\" - each format's small-org log file "
-        "(`examples/logs-small-org-{sigma,elastic,splunk}.yaml`) was built independently "
+        "(`examples/logs-small-org.yaml` for Sigma, `examples/logs-small-org-{elastic,splunk}.yaml` for the others) was built independently "
         "from that format's own most common log sources, not from one shared, matched "
         "organisation profile across all three SIEMs. They're useful for comparing "
         "*within* a format, across advisories, and for the shape of each drop (rules-only "

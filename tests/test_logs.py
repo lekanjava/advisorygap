@@ -71,3 +71,17 @@ def test_load_log_sources_rejects_out_of_range_completeness(tmp_path):
     )
     with pytest.raises(ValueError, match="device_completeness"):
         load_log_sources(path)
+
+
+def test_example_small_org_file_matches_sigma_shaped_rules():
+    """Each entry in the shipped Sigma example file must match a rule shaped the
+    way real SigmaHQ rules are (e.g. auditd is a `service`, not a `category`),
+    or it silently matches nothing."""
+    sources = load_log_sources(Path(__file__).parent.parent / "examples" / "logs-small-org.yaml")
+    sigma_shaped = [
+        _rule(products={"windows"}, categories={"process_creation"}),
+        _rule(products={"windows"}, categories={"ps_script"}),
+        _rule(products={"linux"}, services={"auditd"}),
+    ]
+    for rule in sigma_shaped:
+        assert rule_log_available(rule, sources), rule

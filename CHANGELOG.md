@@ -1,12 +1,20 @@
 # Changelog
 
-## Unreleased (v0.2 in progress)
+## v0.2.0 - 2026-11-28
 
 ### Changed
 
 - Renamed the project from `gapcheck` to `advisorygap` (Python package, CLI command,
   and GitHub repository), because the `gapcheck` name on PyPI is taken by an unrelated
   project. v0.1.0 was released under the old name.
+
+### Fixed
+
+- `examples/logs-small-org.yaml` listed Linux auditd as `category: auditd`; Sigma
+  rules use `service: auditd`, so that entry matched no rule. Now `service: auditd`.
+  SigmaHQ with-logs scores change: AA24-038A 47/67 (70%) to 48/67 (72%), AA23-129A
+  32/48 (67%) to 34/48 (71%); AA23-144A unchanged. The v0.1.0 result below used the
+  old file.
 
 ### Added
 
@@ -64,6 +72,9 @@
   narrows - not closes - the gap `docs/comparison.md` flagged against DeTT&CT: one of
   its five quality dimensions is now modeled, the other four (data field completeness,
   timeliness, consistency, retention) still aren't.
+
+- Project website (GitHub Pages, served from `docs/`): `docs/index.md` (what it does,
+  install, use, how to cite) linking the results page, method, and comparison.
 
 ### Results
 

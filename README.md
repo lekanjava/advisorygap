@@ -14,9 +14,14 @@ list of the log sources your organisation collects, `advisorygap` marks every te
 - **not_covered** - no rule exists at all
 
 The middle status is the point of the tool: plenty of organisations own rules that can
-never fire because the logs they need aren't collected. `advisorygap` starts from a real
-government advisory and checks rules against the logs a team actually has, rather than
-reporting coverage in the abstract the way DeTT&CT or ATT&CK Navigator do.
+never fire because the logs they need aren't collected. Existing tools such as
+[DeTT&CT](https://github.com/rabobank-cdc/DeTTECT) and
+[ATT&CK Navigator](https://github.com/mitre-attack/attack-navigator) show coverage, but
+they do not start from a government advisory or check rules against the logs a team
+actually collects. `advisorygap` does both. See [`docs/comparison.md`](docs/comparison.md)
+for what DeTT&CT does that `advisorygap` doesn't.
+
+Project site: <https://lekanjava.github.io/advisorygap/>
 
 ## Install
 
@@ -110,18 +115,20 @@ Run against the real [SigmaHQ/sigma](https://github.com/SigmaHQ/sigma) rules rep
 
 | Advisory | Actor | Techniques | Rules only | With `examples/logs-small-org.yaml` |
 |---|---|---|---|---|
-| `aa24-038a.yaml` | Volt Typhoon (PRC) | 67 | **56 / 67 (84%)** | **47 / 67 (70%)** |
+| `aa24-038a.yaml` | Volt Typhoon (PRC) | 67 | **56 / 67 (84%)** | **48 / 67 (72%)** |
 | `aa23-144a.yaml` | Volt Typhoon (PRC) | 19 | **17 / 19 (89%)** | **16 / 19 (84%)** |
-| `aa23-129a.yaml` | Snake / Turla (Russia FSB) | 48 | **39 / 48 (81%)** | **32 / 48 (67%)** |
+| `aa23-129a.yaml` | Snake / Turla (Russia FSB) | 48 | **39 / 48 (81%)** | **34 / 48 (71%)** |
 
-**AA24-038A**: 9 techniques drop from *covered* to **rule_no_log** once a small
+**AA24-038A**: 8 techniques drop from *covered* to **rule_no_log** once a small
 organisation's actual log collection is checked - a rule exists, but not for a log source
-this org has. Most of those 9 are cloud-identity techniques (AWS/Azure/Bitbucket rules
-needing cloud audit logs the example log file doesn't list) and `T1059.004` (Unix Shell
-execution), whose matching Sigma rules are tagged `logsource: linux / process_creation`,
-not `linux / auditd` - a reminder that the log-source match is on exact category strings,
-and a collector's own label for "we get Linux logs" has to line up with how the rules
-describe their need.
+this org has. Four need cloud or SaaS audit logs the example file doesn't list
+(`T1078.004`, `T1021.007`, `T1591`, `T1589`: AWS CloudTrail, Azure, Bitbucket). Three need
+Windows Sysmon-style or Security-log sources beyond process creation and PowerShell
+(`T1006` raw disk access, `T1027.002` image load, `T1010` the Security log). One,
+`T1592`, has rules only for Linux process creation, which the example file doesn't list
+(it lists Linux auditd). The log-source match is on exact Sigma strings, so a log file has
+to use the same words the rules do: an earlier version of the example file listed auditd
+as a `category` instead of a `service`, which silently matched nothing (fixed in v0.2.0).
 
 **AA23-144A**: `T1070.001` (Clear Windows Event Logs) and `T1110.003` (Password Spraying)
 have no matching rule at all in SigmaHQ, even on rules alone. `T1090.002` (External Proxy)
@@ -130,9 +137,10 @@ has rules, but none tagged for a log source this org collects, so it drops to
 run too - the same real SigmaHQ gap shows up independently of which advisory names it.
 
 **AA23-129A**: a different actor doesn't mean a different coverage picture. SigmaHQ's
-score drops further here (81% to 67%) than for either Volt Typhoon advisory, driven mostly
-by command-and-control techniques (`T1104`, `T1132.002`, `T1573.001`, `T1573.002`) that
-have no SigmaHQ rule at all - C2-protocol-level detections are generally weaker across
+score drops further here (81% to 71%) than for either Volt Typhoon advisory: 5 techniques
+have rules only for log sources the example file doesn't list (`T1001`, `T1001.003`,
+`T1014`, `T1027.002`, `T1559`). Separately, command-and-control techniques (`T1104`,
+`T1132.002`, `T1573.001`, `T1573.002`) have no SigmaHQ rule at all - C2-protocol-level detections are generally weaker across
 SigmaHQ than host-side ones, regardless of which actor an advisory is about.
 
 ## Results: three rule formats, three advisories
@@ -148,9 +156,10 @@ those repos change. Two things stand out that a single-format result wouldn't sh
   vs. Elastic's 73% and Splunk's 76%), but Elastic and Splunk both hit 100% on AA23-144A
   rules-only, where Sigma only reaches 89%. Coverage depends on which rule authors have
   gotten around to which techniques, not on the ecosystem being inherently more complete.
-- **The with-logs drop isn't uniform either.** Elastic barely drops on AA23-144A (100% to
-  100%) but drops hard on AA23-129A (83% to 79% is misleadingly small in percentage terms -
-  look at Splunk's 77% to 58% on the same advisory instead). This is sensitive to how
+- **The with-logs drop isn't uniform either.** Elastic barely drops on any advisory (at
+  most 4 points: 83% to 79% on AA23-129A), while Splunk drops hardest (77% to 58% on
+  AA23-129A, 100% to 79% on AA23-144A) and Sigma sits in between (84% to 72% on
+  AA24-038A, 81% to 71% on AA23-129A). This is sensitive to how
   representative each format's `examples/logs-small-org-*.yaml` file actually is of a real
   org, which is a property of the example file, not of advisorygap's matching logic.
 
