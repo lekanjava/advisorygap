@@ -21,19 +21,23 @@ Source code: <https://github.com/lekanjava/advisorygap> (Apache 2.0).
 
 ## Results
 
-Three public rule sets against three CISA joint advisories, with and without a
-small-organisation log file:
+Three public rule sets against three CISA joint advisories. Each cell is techniques
+covered out of techniques named: with rules only → for a **minimal** organisation
+(default Windows, Linux and firewall logs only) → for a **small** organisation (the
+minimal one plus process creation with command lines, PowerShell script logging and
+Linux auditd).
 
-| Advisory | Actor | Sigma | Elastic | Splunk |
+| Advisory | Actor | SigmaHQ | Elastic | Splunk |
 |---|---|---|---|---|
-| AA24-038A | Volt Typhoon (PRC) | 56/67 → 48/67 | 49/67 → 48/67 | 51/67 → 46/67 |
-| AA23-144A | Volt Typhoon (PRC) | 17/19 → 16/19 | 19/19 → 19/19 | 19/19 → 15/19 |
-| AA23-129A | Snake / Turla (Russia FSB) | 39/48 → 34/48 | 40/48 → 38/48 | 37/48 → 28/48 |
+| AA24-038A | Volt Typhoon (PRC) | 56 → 22 → 49 of 67 | 49 → 16 → 44 of 67 | 51 → 14 → 48 of 67 |
+| AA23-144A | Volt Typhoon (PRC), living off the land | 17 → 11 → 17 of 19 | 19 → 9 → 19 of 19 | 19 → 5 → 17 of 19 |
+| AA23-129A | Snake / Turla (Russia FSB) | 39 → 14 → 36 of 48 | 40 → 12 → 32 of 48 | 37 → 13 → 28 of 48 |
 
-Each cell is rules only → with small-organisation logs. Read the
-[full results page](results.md) before comparing across columns: each rule set's log file
-was built from that rule set's own vocabulary, so the columns are not a verdict on which
-SIEM is better.
+The pattern is the same in every rule set: public rules exist for 73–100% of each
+advisory's techniques, but for many of those techniques every rule needs
+process-creation, PowerShell or auditd logs. Without them, coverage falls to 21–58%. The [full results page](results.md) lists which techniques depend on those
+logs, which need logs even the small organisation doesn't collect, and which have
+no public rule at all.
 
 ## Install
 
@@ -64,14 +68,15 @@ advisorygap \
 - Leave out `--logs` for a rules-only score.
 - Use `--rules-format elastic` or `--rules-format splunk` for
   [elastic/detection-rules](https://github.com/elastic/detection-rules) or
-  [splunk/security_content](https://github.com/splunk/security_content), with
-  `examples/logs-small-org-elastic.yaml` or `examples/logs-small-org-splunk.yaml`.
+  [splunk/security_content](https://github.com/splunk/security_content). The same
+  log-source file works for all three.
 - Add `--navigator-layer report.layer.json` to also write an ATT&CK Navigator layer.
 - Add `--min-device-completeness 3` (0 to 5) to grade log sources, not just check them.
 
-To describe your own organisation, copy `examples/logs-small-org.yaml` and list the log
-sources you actually collect, using Sigma's own words (for example `windows /
-process_creation`, `windows / ps_script`, `linux / auditd`).
+To describe your own organisation, copy `examples/logs-minimal.yaml` or
+`examples/logs-small-org.yaml` and list the log sources you actually collect, in
+Sigma's words (for example `windows` / `process_creation`, `windows` / `ps_script`,
+`linux` / service `auditd`).
 
 ## Method and limits
 

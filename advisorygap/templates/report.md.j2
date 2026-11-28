@@ -15,13 +15,14 @@ _No log-source file was given: this score counts a rule as coverage, not collect
 | Technique | Name | Status | Rules | Advisory page |
 |---|---|---|---|---|
 {% for r in report.results -%}
-| {{ r.technique.id }} | {{ r.technique.name }} | {{ r.status.value }} | {{ (r.rules|map(attribute="title")|list|join(", ")) or "-" }}{% if r.experimental_rules %} (+{{ r.experimental_rules|length }} experimental){% endif %} | {{ r.technique.advisory_page if r.technique.advisory_page is not none else "-" }} |
+| {{ r.technique.id }} | {{ r.technique.name }} | {{ r.status.value }} | {{ rules_text(r, report.logs_checked) }} | {{ r.technique.advisory_page if r.technique.advisory_page is not none else "-" }} |
 {% endfor %}
 
 ## Biggest gaps
 
 {% for r in gaps -%}
-- **{{ r.technique.id }}** {{ r.technique.name }} — {{ r.status.value }} (advisory p.{{ r.technique.advisory_page if r.technique.advisory_page is not none else "?" }})
+- **{{ r.technique.id }}** {{ r.technique.name }} — {{ r.status.value }} (advisory p.{{ r.technique.advisory_page if r.technique.advisory_page is not none else "?" }}){% if r.logs_needed %}. Would fire with: {{ r.logs_needed|map("first")|join(", ") }}{% endif %}
+
 {% else -%}
 - None. Every technique in this advisory has a covered rule.
 {% endfor %}

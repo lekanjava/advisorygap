@@ -12,9 +12,9 @@
 
 - `examples/logs-small-org.yaml` listed Linux auditd as `category: auditd`; Sigma
   rules use `service: auditd`, so that entry matched no rule. Now `service: auditd`.
-  SigmaHQ with-logs scores change: AA24-038A 47/67 (70%) to 48/67 (72%), AA23-129A
-  32/48 (67%) to 34/48 (71%); AA23-144A unchanged. The v0.1.0 result below used the
-  old file.
+  With the file as it then was, SigmaHQ with-logs scores changed: AA24-038A 47/67
+  (70%) to 48/67 (72%), AA23-129A 32/48 (67%) to 34/48 (71%). The v0.1.0 result below
+  used the old file. (The file was then rewritten; see "One log-source file" below.)
 
 - Three advisory entries whose printed name doesn't match their own ID in the advisory
   PDF itself (AA24-038A p.38 T1583.003; AA23-129A p.46 T1547.006 and T1560.003) are now
@@ -25,6 +25,27 @@
 
 ### Added
 
+- One log-source file for all three rule formats. `advisorygap/datasource_map.py`
+  translates Elastic and Splunk rules' data sources into Sigma's log-source words by
+  hand-written tables (Splunk: each named `data_source`; Elastic: `OS:` and
+  `Data Source:` tags plus the event type the query reads), so a single log-source
+  file describes the same organisation whichever rule set is checked. This is the
+  build guide's "map their data sources by hand". `DetectionRule.requirements` holds
+  the result as alternatives of all-required log sources, so Splunk's
+  `A AND B` and Elastic's EQL sequences need every part. Tests in
+  `tests/test_datasource_map.py`.
+- Report: with a log file, the Rules column now lists only the rules that can fire
+  with those logs (up to five names, then a count), plus how many other rules exist but
+  need logs that aren't collected. For a gap, it names the logs those rules need most
+  often ("would fire with: windows / process_creation (7), ..."), so the report says
+  which log to collect next. Previously it listed every tagged rule, including ones
+  that could never fire for that organisation.
+- `examples/logs-minimal.yaml`: a minimal organisation with only default logs
+  (Windows Security, System and Application; Linux auth and syslog; firewall).
+- `examples/logs-small-org.yaml` rewritten as the minimal organisation plus the three
+  log sources the build guide names: Windows process creation with command lines,
+  PowerShell script block logging, Linux auditd. It now also includes firewall logs,
+  as the build guide's example does.
 - `advisories/aa23-144a.yaml`: 19 ATT&CK techniques hand-transcribed from CISA advisory
   AA23-144A's own appendix table (Table 2), with page numbers. Cross-checked against
   CISA's own companion STIX feed for this advisory; one discrepancy found (T1070 vs.
@@ -51,12 +72,14 @@
 - `advisorygap/splunk_reader.py`: reads [splunk/security_content](https://github.com/splunk/security_content)
   YAML detections - `status`, `mitre_attack_id`, `data_source`, `product`, `category`.
 - `--rules-format {sigma,elastic,splunk}` CLI flag (default `sigma`) selects the reader.
-- `examples/logs-small-org-elastic.yaml` and `examples/logs-small-org-splunk.yaml`: the
-  most common log sources in each real rule set (checked 2026-11-17), in that format's
-  own vocabulary - not a hand-guessed equivalent of the Sigma example file.
-- `scripts/build_results_table.py` and `docs/results.md`: the full 3-advisory x
-  3-rule-format results matrix, generated from the real rule sets rather than
-  hand-transcribed, so it doesn't drift from them.
+- `scripts/build_results_table.py` and `docs/results.md`: three advisories x three rule
+  sets x three checks (rules only, minimal organisation, small organisation),
+  generated from the real rule sets rather than hand-transcribed, with each rule set's
+  commit recorded. Also lists which techniques depend on the small organisation's extra
+  logs, which need logs it doesn't collect, and which have no public rule at all.
+  (During v0.2 development, per-format example files
+  `logs-small-org-{elastic,splunk}.yaml` were used instead; they described different
+  organisations and were removed.)
 - `docs/comparison.md`: a written comparison against DeTT&CT and ATT&CK Navigator,
   checked against DeTT&CT's actual wiki (its detection/visibility/data-source-quality
   scoring scales) rather than written from memory - including what DeTT&CT does that
@@ -79,23 +102,22 @@
   narrows - not closes - the gap `docs/comparison.md` flagged against DeTT&CT: one of
   its five quality dimensions is now modeled, the other four (data field completeness,
   timeliness, consistency, retention) still aren't.
-
 - Project website (GitHub Pages, served from `docs/`): `docs/index.md` (what it does,
   install, use, how to cite) linking the results page, method, and comparison.
 
 ### Results
 
-Run against the real SigmaHQ, elastic/detection-rules, and splunk/security_content
-rulesets (cloned 2026-11-16/17):
+Run against SigmaHQ `ddf1d4f` (2026-11-28), elastic/detection-rules `519d983`
+(2026-11-27) and splunk/security_content `b7a859c` (2026-11-27). Techniques covered
+with rules only / minimal organisation / small organisation:
 
-| Advisory | Actor | Sigma | Elastic | Splunk |
+| Advisory | Actor | SigmaHQ | Elastic | Splunk |
 |---|---|---|---|---|
-| AA24-038A | Volt Typhoon (PRC) | 56/67 (84%) | 49/67 (73%) | 51/67 (76%) |
-| AA23-144A | Volt Typhoon (PRC) | 17/19 (89%) | 19/19 (100%) | 19/19 (100%) |
-| AA23-129A | Snake / Turla (Russia FSB) | 39/48 (81%) | 40/48 (83%) | 37/48 (77%) |
+| AA24-038A | Volt Typhoon (PRC) | 56 / 22 / 49 of 67 | 49 / 16 / 44 of 67 | 51 / 14 / 48 of 67 |
+| AA23-144A | Volt Typhoon (PRC) | 17 / 11 / 17 of 19 | 19 / 9 / 19 of 19 | 19 / 5 / 17 of 19 |
+| AA23-129A | Snake / Turla (Russia FSB) | 39 / 14 / 36 of 48 | 40 / 12 / 32 of 48 | 37 / 13 / 28 of 48 |
 
-(Rules-only scores; see `docs/results.md` for the with-logs numbers too, and the README's
-Results sections for the full discussion - no rule format wins on every advisory.)
+See `docs/results.md` for the technique-level lists.
 
 ## v0.1.0 - 2026-11-16
 

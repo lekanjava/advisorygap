@@ -42,7 +42,11 @@ def build_parser() -> argparse.ArgumentParser:
         default="sigma",
         help="rule format in --rules: sigma (default), elastic, or splunk",
     )
-    parser.add_argument("--logs", help="path to a log-source YAML file (optional)")
+    parser.add_argument(
+        "--logs",
+        help="path to a log-source YAML file in Sigma's words (optional; the same file "
+        "works with every --rules-format)",
+    )
     parser.add_argument(
         "--min-device-completeness",
         type=int,

@@ -90,3 +90,18 @@ def test_cli_rejects_bad_advisory(tmp_path, capsys):
     ])
     assert rc == 1
     assert not out.exists()
+
+
+def test_report_names_the_logs_a_gap_needs(tmp_path):
+    out = tmp_path / "report.md"
+    rc = main([
+        "--advisory", str(FIXTURES / "advisory_sample.yaml"),
+        "--rules", str(FIXTURES / "rules"),
+        "--logs", str(FIXTURES / "logs_small_org.yaml"),
+        "--out", str(out),
+    ])
+    assert rc == 0
+    text = out.read_text()
+    assert "2 rules whose logs aren't collected" in text
+    assert "would fire with: windows / network_connection (1)" in text or \
+        "would fire with: windows / registry_event (1)" in text

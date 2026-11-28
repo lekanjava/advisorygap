@@ -120,3 +120,34 @@ def test_experimental_rule_tracked_but_not_counted():
     assert t1486.status == Status.NOT_COVERED
     assert t1486.rules == []
     assert len(t1486.experimental_rules) == 1
+
+
+def test_gap_lists_the_logs_its_rules_need():
+    # T1021.002's two rules need windows/network_connection and windows/registry_event,
+    # neither of which this org collects: the report should say so, one rule each.
+    advisory, rules = _load()
+    report = run_match(advisory, rules, load_log_sources(FIXTURES / "logs_small_org.yaml"))
+    t1021 = next(r for r in report.results if r.technique.id == "T1021.002")
+    assert t1021.usable_rules == []
+    assert sorted(t1021.logs_needed) == [
+        ("windows / network_connection", 1),
+        ("windows / registry_event", 1),
+    ]
+
+
+def test_usable_rules_are_only_those_whose_logs_are_collected():
+    # T1059's rules (01, 08) need windows/process_creation, which is collected;
+    # a covered technique lists no "logs needed".
+    advisory, rules = _load()
+    report = run_match(advisory, rules, load_log_sources(FIXTURES / "logs_small_org.yaml"))
+    t1059 = next(r for r in report.results if r.technique.id == "T1059")
+    assert {r.rule_id for r in t1059.usable_rules} == {r.rule_id for r in t1059.rules}
+    assert t1059.logs_needed == []
+
+
+def test_rules_only_mode_lists_every_stable_rule_as_usable():
+    advisory, rules = _load()
+    report = run_match(advisory, rules)
+    for result in report.results:
+        assert result.usable_rules == result.rules
+        assert result.logs_needed == []

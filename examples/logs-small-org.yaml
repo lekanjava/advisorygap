@@ -1,7 +1,28 @@
-# Log sources a typical small organisation collects.
-# Each entry is matched against a Sigma rule's logsource block
-# (product / category / service). A field left out matches anything.
+# A typical small organisation: everything in logs-minimal.yaml, plus the
+# three log sources the build guide names - Windows process creation with
+# command lines (Sysmon Event 1, or Security event 4688 with command-line
+# auditing on), PowerShell script block logging, and Linux auditd.
+#
+# Written in Sigma's log-source words (product / category / service). The same
+# file works with --rules-format sigma, elastic and splunk: Elastic and Splunk
+# rules' data sources are translated into these words first (see
+# advisorygap/datasource_map.py). A field left out matches anything.
 sources:
+  # Windows event logs that are on by default
+  - product: windows
+    service: security
+  - product: windows
+    service: system
+  - product: windows
+    service: application
+  # Linux logs that are on by default
+  - product: linux
+    service: auth
+  - product: linux
+    service: syslog
+  # Firewall logs (generic: see logs-minimal.yaml)
+  - category: firewall
+  # The three additions
   - product: windows
     category: process_creation
   - product: windows

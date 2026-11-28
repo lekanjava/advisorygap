@@ -36,17 +36,59 @@ DeTT&CT's five dimensions (device completeness); the other four - data field
 completeness, timeliness, consistency, retention - still aren't tracked (see
 `docs/comparison.md`).
 
-## Log source, per rule format
+## One log-source file for all three rule formats
 
-Sigma's `logsource` is a clean single product/category/service triple, so this was
-originally a single-value match. Elastic (a list of index patterns in `rule.index`) and
-Splunk (a list of named sources in `data_source`) don't have that - a rule can be
-satisfied by *any one of several* log sources. Each `DetectionRule` axis is therefore a
-**set** of acceptable values, and a log source "has" a rule's data if the org's own single
-value for that axis is a member of the rule's set (`advisorygap/logs.py`). For Sigma this
-collapses back to exactly the old single-value behaviour. Each reader's mapping onto the
-three axes is a judgment call, documented in that reader's own docstring:
-`advisorygap/sigma_reader.py`, `advisorygap/elastic_reader.py`, `advisorygap/splunk_reader.py`.
+A log-source file is written once, in Sigma's words (`product` / `category` /
+`service`, for example `windows` / `process_creation`), and works unchanged with
+`--rules-format sigma`, `elastic` or `splunk`.
+
+Sigma rules already name their log source in those words. Elastic and Splunk rules
+don't, so `advisorygap/datasource_map.py` translates their data sources first, by
+hand-written tables:
+
+- **Splunk**: each named `data_source` is mapped directly. For example
+  `Sysmon EventID 1`, `Windows Event Log Security 4688` and `CrowdStrike
+  ProcessRollup2` all become `windows` / `process_creation`;
+  `Powershell Script Block Logging 4104` becomes `windows` / `ps_script`; any other
+  Security event ID becomes `windows` / service `security`; `Linux Auditd *` becomes
+  `linux` / service `auditd`. A data source written as `A AND B` needs both.
+- **Elastic**: rules don't name a single log source, so the mapping combines three
+  things each rule does carry: its `OS:` tags, its `Data Source:` tags, and the kind
+  of event its query reads (`process where ...`, `event.category == "file"`,
+  `FROM logs-endpoint.events.network-*`). An endpoint sensor (Elastic Defend,
+  Sysmon, CrowdStrike, ...) reading process events on Windows becomes `windows` /
+  `process_creation`; a `PowerShell Logs` rule becomes `windows` / `ps_script`. An
+  EQL `sequence` of several event types needs all of them.
+- **Vendor-specific sources** (a firewall vendor, a cloud provider, a SaaS app)
+  become a product named after the vendor. A generic `category: firewall` entry
+  therefore matches only vendor-neutral firewall rules, in all three formats alike.
+- **Anything unrecognised** becomes a product named after the source itself, so it
+  is "known but not collected" rather than silently dropped.
+
+Each translated rule has a list of alternatives, any one of which is enough; each
+alternative is one or more log sources that must all be collected. Of the stable
+rules tagged with this project's three advisories' techniques, 31 of 1,343 Elastic
+rules and 32 of 1,089 Splunk rules translate to nothing: the Elastic ones are
+machine-learning and alert-forwarding rules (they read a model's output or another
+product's alerts, not a log source), the Splunk ones have no `data_source` at all.
+They count in a rules-only run but can never be `covered` once a log file is given.
+
+The tables are a judgment call. They are written down in one module, with tests
+(`tests/test_datasource_map.py`), so anyone can read, dispute or change them.
+
+## Example organisations
+
+Two log-source files ship in `examples/`, and `docs/results.md` runs both:
+
+- `logs-minimal.yaml`: only what Windows, Linux and a firewall log by default.
+  Windows Security, System and Application event logs; Linux auth and syslog;
+  firewall logs.
+- `logs-small-org.yaml`: the minimal organisation plus Windows process creation with
+  command lines, PowerShell script block logging, and Linux auditd.
+
+The difference between the two is exactly the logs that many small organisations
+don't switch on, so comparing them shows how much of an advisory's rule coverage
+depends on those logs.
 
 ## Navigator layer output
 
@@ -65,7 +107,9 @@ field per technique) and why it doesn't change what the layer shows.
   source is nominally collected. It does not mean the rule has been tested, tuned, or
   would survive contact with the attacker's actual tooling.
 - **The log-source match is coarse.** It compares `product` / `category` / `service`
-  strings, not log *content* or *fields*. A log source being "collected" in the file
+  strings, not event IDs, log *content* or *fields*. So `logs-minimal.yaml`'s Windows
+  Security log counts for every rule that reads that log, including rules for events
+  a default audit policy doesn't record; the minimal results are an upper bound. A log source being "collected" in the file
   does not guarantee the specific fields a rule's detection logic needs are present
   (e.g. command-line logging enabled on process-creation events).
 - **The advisory file is hand-built.** Mistakes in transcription are possible; see each

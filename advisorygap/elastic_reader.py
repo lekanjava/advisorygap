@@ -11,7 +11,11 @@ analog is `rule.index`, the list of index patterns the rule queries - every
 pattern in that list is treated as an acceptable "category" value (see
 advisorygap/rules.py on why this is a set, not a single value). "product" is
 fixed to "elastic" so a log-source file can select Elastic rules at all;
-there's no natural third axis, so "service" is always empty.
+there's no natural third axis, so "service" is always empty. Those native
+axes are kept for reference; matching against a log-source file uses
+`requirements`, the rule's data sources translated into Sigma's words by
+advisorygap/datasource_map.py, so the same log-source file works for all
+three formats.
 
 Maturity (`metadata.maturity`) is mapped onto this project's three-way
 status the same way Sigma's is: "deprecated" rules are dropped; "production"
@@ -24,6 +28,7 @@ from __future__ import annotations
 import tomllib
 from pathlib import Path
 
+from .datasource_map import elastic_requirements
 from .rules import DetectionRule, rollup_subtechniques
 
 
@@ -83,6 +88,7 @@ def read_rules(rules_dir: str | Path) -> list[DetectionRule]:
                 logsource_products=frozenset({"elastic"}),
                 logsource_categories=frozenset(index),
                 logsource_services=frozenset(),
+                requirements=elastic_requirements(rule_table),
             )
         )
     return rules

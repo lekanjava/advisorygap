@@ -39,7 +39,7 @@
       <td>{{ r.technique.id }}</td>
       <td>{{ r.technique.name }}</td>
       <td class="status-{{ r.status.value }}">{{ r.status.value }}</td>
-      <td>{{ (r.rules|map(attribute="title")|list|join(", ")) or "-" }}{% if r.experimental_rules %} (+{{ r.experimental_rules|length }} experimental){% endif %}</td>
+      <td>{{ rules_text(r, report.logs_checked) }}</td>
       <td>{{ r.technique.advisory_page if r.technique.advisory_page is not none else "-" }}</td>
     </tr>
     {% endfor %}
@@ -49,7 +49,7 @@
   <ul class="gaps">
     {% for r in gaps %}
     <li><strong>{{ r.technique.id }}</strong> {{ r.technique.name }} &mdash; {{ r.status.value }}
-      (advisory p.{{ r.technique.advisory_page if r.technique.advisory_page is not none else "?" }})</li>
+      (advisory p.{{ r.technique.advisory_page if r.technique.advisory_page is not none else "?" }}){% if r.logs_needed %}. Would fire with: {{ r.logs_needed|map("first")|join(", ") }}{% endif %}</li>
     {% else %}
     <li>None. Every technique in this advisory has a covered rule.</li>
     {% endfor %}

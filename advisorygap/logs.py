@@ -35,7 +35,7 @@ from typing import TYPE_CHECKING
 import yaml
 
 if TYPE_CHECKING:
-    from .rules import DetectionRule
+    from .rules import DetectionRule, SigmaLogSource
 
 _FULL_COMPLETENESS = 5
 
@@ -55,6 +55,19 @@ class LogSource:
             (self.product is None or self.product in rule.logsource_products)
             and (self.category is None or self.category in rule.logsource_categories)
             and (self.service is None or self.service in rule.logsource_services)
+        )
+
+    def matches_sigma(self, needed: "SigmaLogSource") -> bool:
+        """Same rule as `matches`, for one (product, category, service) log
+        source in Sigma's words: every field this log source specifies must
+        equal the needed one. An unset field on the log source side is a
+        wildcard; a field the log source sets but the need leaves unset
+        does not match."""
+        product, category, service = needed
+        return (
+            (self.product is None or self.product == product)
+            and (self.category is None or self.category == category)
+            and (self.service is None or self.service == service)
         )
 
     @property
@@ -84,7 +97,25 @@ def load_log_sources(path: str | Path) -> list[LogSource]:
 
 def rule_log_quality(rule: "DetectionRule", log_sources: list[LogSource]) -> int | None:
     """The best device_completeness score among log sources that match this
-    rule, or None if no log source matches it at all."""
+    rule, or None if no log source matches it at all.
+
+    For a rule with `requirements` (Elastic, Splunk): each alternative is
+    met only if every log source it needs is collected, and its quality is
+    the lowest of those sources' scores (a chain is as good as its weakest
+    link). The rule's quality is the best alternative's."""
+    if rule.requirements is not None:
+        best: int | None = None
+        for alternative in rule.requirements:
+            scores = []
+            for needed in alternative:
+                matching = [s.completeness for s in log_sources if s.matches_sigma(needed)]
+                if not matching:
+                    break
+                scores.append(max(matching))
+            else:
+                if scores and (best is None or min(scores) > best):
+                    best = min(scores)
+        return best
     matching = [source.completeness for source in log_sources if source.matches(rule)]
     return max(matching) if matching else None
 

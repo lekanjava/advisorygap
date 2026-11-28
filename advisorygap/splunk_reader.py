@@ -16,6 +16,11 @@ advisorygap/rules.py for why each is a set):
                 `category` field is the closest thing it has to a third,
                 coarser axis distinct from the specific named data sources.
 
+Those native axes are kept for reference; matching against a log-source
+file uses `requirements`, the rule's data sources translated into Sigma's
+words by advisorygap/datasource_map.py, so the same log-source file works for
+all three formats.
+
 `status` is mapped the same way Sigma's and Elastic's are: "deprecated" is
 dropped, "production" is "stable", anything else is "experimental" - only
 "production" has been confirmed from a real file; this is this project's
@@ -27,6 +32,7 @@ from pathlib import Path
 
 import yaml
 
+from .datasource_map import splunk_requirements
 from .rules import DetectionRule, rollup_subtechniques
 
 
@@ -70,6 +76,7 @@ def read_rules(rules_dir: str | Path) -> list[DetectionRule]:
                 logsource_products=frozenset(data.get("product") or []),
                 logsource_categories=frozenset(data.get("data_source") or []),
                 logsource_services=frozenset({category} if category else set()),
+                requirements=splunk_requirements(list(data.get("data_source") or [])),
             )
         )
     return rules

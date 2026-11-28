@@ -1,0 +1,30 @@
+# A minimal organisation: only what Windows, Linux and a firewall log out of
+# the box, with nothing extra switched on. No Sysmon, no process-creation
+# auditing (Windows Security event 4688 is off by default), no PowerShell
+# script block logging, no auditd rules, no EDR.
+#
+# Written in Sigma's log-source words (product / category / service). The same
+# file works with --rules-format sigma, elastic and splunk: Elastic and Splunk
+# rules' data sources are translated into these words first (see
+# advisorygap/datasource_map.py).
+#
+# Compare with logs-small-org.yaml, which is this file plus the three log
+# sources the build guide names: process creation with command lines,
+# PowerShell script logging, and Linux auditd.
+sources:
+  # Windows event logs that are on by default
+  - product: windows
+    service: security
+  - product: windows
+    service: system
+  - product: windows
+    service: application
+  # Linux logs that are on by default
+  - product: linux
+    service: auth
+  - product: linux
+    service: syslog
+  # Firewall logs. This generic entry matches only vendor-neutral firewall
+  # rules; vendor-specific rules (FortiGate, PAN-OS, Cisco ASA, ...) need
+  # your vendor's product listed too.
+  - category: firewall

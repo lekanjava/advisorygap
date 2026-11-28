@@ -1,31 +1,35 @@
 #!/usr/bin/env python3
-"""Builds docs/results.md: every advisory in advisories/ x every rule set
-given on the command line x rules-only/with-logs, using advisorygap's own
-matching engine directly (not by shelling out to the CLI).
+"""Builds docs/results.md: every advisory in advisories/ x every rule set given
+on the command line x three log profiles, using advisorygap's own matching
+engine directly (not by shelling out to the CLI).
 
 None of the three real rule sets this project tests against (SigmaHQ,
 elastic/detection-rules, splunk/security_content) are vendored into this
 repo - clone them yourself and pass their paths:
 
-    python scripts/build_results_table.py \
-        --sigma-rules   ../sigma-rules/rules \
-        --elastic-rules ../elastic-detection-rules/rules \
-        --splunk-rules  ../splunk-security-content/detections
+    python scripts/build_results_table.py \\
+        --sigma-rules   ../rulesets/sigma/rules \\
+        --elastic-rules ../rulesets/detection-rules/rules \\
+        --splunk-rules  ../rulesets/security_content/detections
 
-Any of the three --*-rules flags can be omitted to skip that rule set. Each
-rule set is matched with no log file, and again with the log-source file
-for its own ecosystem (examples/logs-small-org.yaml for Sigma, examples/logs-small-org-{elastic,splunk}.yaml for the others).
+Any of the three --*-rules flags can be omitted to skip that rule set. Every
+rule set is matched three times: with no log file (rules only), with
+examples/logs-minimal.yaml, and with examples/logs-small-org.yaml. Both log
+files are in Sigma's words and are used unchanged for all three rule sets;
+Elastic and Splunk rules' data sources are translated into Sigma's words by
+advisorygap/datasource_map.py.
 """
 from __future__ import annotations
 
 import argparse
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
 from advisorygap.advisory import load_advisory
 from advisorygap.elastic_reader import read_rules as read_elastic_rules
 from advisorygap.logs import load_log_sources
-from advisorygap.match import run_match
+from advisorygap.match import GapReport, Status, run_match
 from advisorygap.sigma_reader import read_rules as read_sigma_rules
 from advisorygap.splunk_reader import read_rules as read_splunk_rules
 
@@ -38,64 +42,127 @@ READERS = {
     "elastic": read_elastic_rules,
     "splunk": read_splunk_rules,
 }
+FORMAT_LABEL = {"sigma": "SigmaHQ", "elastic": "Elastic", "splunk": "Splunk"}
+PROFILES = {
+    "minimal": EXAMPLES_DIR / "logs-minimal.yaml",
+    "small-org": EXAMPLES_DIR / "logs-small-org.yaml",
+}
 
 
 @dataclass(frozen=True)
 class Cell:
     advisory_id: str
     rule_format: str
-    rules_only_score: tuple[int, int]
-    with_logs_score: tuple[int, int] | None
+    rules_only: GapReport
+    minimal: GapReport
+    small_org: GapReport
 
 
-def build_cells(rule_dirs: dict[str, Path]) -> list[Cell]:
-    advisory_paths = sorted(ADVISORIES_DIR.glob("*.yaml"))
+@dataclass(frozen=True)
+class RuleSetInfo:
+    rule_format: str
+    path: Path
+    rule_count: int
+    commit: str | None
+    commit_date: str | None
+
+
+def _git_info(path: Path) -> tuple[str | None, str | None]:
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(path), "log", "-1", "--format=%h %cs"],
+            capture_output=True, text=True, check=True,
+        ).stdout.split()
+        return (out[0], out[1]) if len(out) == 2 else (None, None)
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return (None, None)
+
+
+def build_cells(rule_dirs: dict[str, Path]) -> tuple[list[Cell], list[RuleSetInfo]]:
+    advisories = [load_advisory(p) for p in sorted(ADVISORIES_DIR.glob("*.yaml"))]
+    minimal = load_log_sources(PROFILES["minimal"])
+    small_org = load_log_sources(PROFILES["small-org"])
     cells: list[Cell] = []
+    infos: list[RuleSetInfo] = []
     for fmt, rules_dir in rule_dirs.items():
         rules = READERS[fmt](rules_dir)
-        log_path = EXAMPLES_DIR / f"logs-small-org-{fmt}.yaml"
-        if not log_path.exists() and fmt == "sigma":
-            # predates the elastic/splunk readers, named before this convention existed
-            log_path = EXAMPLES_DIR / "logs-small-org.yaml"
-        log_sources = load_log_sources(log_path) if log_path.exists() else None
-
-        for advisory_path in advisory_paths:
-            advisory = load_advisory(advisory_path)
-            rules_only = run_match(advisory, rules, log_sources=None)
-            with_logs = run_match(advisory, rules, log_sources=log_sources) if log_sources else None
+        commit, date = _git_info(rules_dir)
+        infos.append(RuleSetInfo(fmt, rules_dir, len(rules), commit, date))
+        for advisory in advisories:
             cells.append(
                 Cell(
                     advisory_id=advisory.id,
                     rule_format=fmt,
-                    rules_only_score=(rules_only.covered_count, rules_only.total_count),
-                    with_logs_score=(with_logs.covered_count, with_logs.total_count) if with_logs else None,
+                    rules_only=run_match(advisory, rules),
+                    minimal=run_match(advisory, rules, minimal),
+                    small_org=run_match(advisory, rules, small_org),
                 )
             )
-    return cells
+    return cells, infos
 
 
-def _fmt_score(score: tuple[int, int] | None) -> str:
-    if score is None:
-        return "-"
-    covered, total = score
-    pct = covered / total if total else 0.0
-    return f"{covered}/{total} ({pct:.0%})"
+def _score(report: GapReport) -> str:
+    return f"{report.covered_count}/{report.total_count} ({report.score:.0%})"
 
 
-def render(cells: list[Cell]) -> str:
+def _covered_ids(report: GapReport) -> set[str]:
+    return {r.technique.id for r in report.results if r.status == Status.COVERED}
+
+
+def _ids_with(report: GapReport, status: Status) -> set[str]:
+    return {r.technique.id for r in report.results if r.status == status}
+
+
+def _names(cells: list[Cell]) -> dict[str, str]:
+    return {r.technique.id: r.technique.name for c in cells for r in c.rules_only.results}
+
+
+def render(cells: list[Cell], infos: list[RuleSetInfo]) -> str:
     advisory_ids = sorted({c.advisory_id for c in cells})
-    formats = sorted({c.rule_format for c in cells})
+    formats = [f for f in READERS if any(c.rule_format == f for c in cells)]
     by_key = {(c.advisory_id, c.rule_format): c for c in cells}
+    names = _names(cells)
 
     lines = [
         "# Results",
         "",
-        "Generated by `scripts/build_results_table.py`. Do not edit by hand - "
-        "regenerate it instead, since the real rule sets it runs against change "
-        "over time and this file should reflect a specific run, not drift from one.",
+        "Generated by `scripts/build_results_table.py`. Do not edit by hand: regenerate it, "
+        "since the rule sets change over time and this file should reflect one specific run.",
         "",
-        "| Advisory | Rule format | Rules only | With small-org logs |",
+        "## What was run",
+        "",
+        "Three CISA joint advisories, three public rule sets, and three ways of checking each:",
+        "",
+        "- **Rules only**: a technique counts as covered if any stable rule is tagged with it.",
+        "- **Minimal organisation** (`examples/logs-minimal.yaml`): only the logs Windows, "
+        "Linux and a firewall keep by default (Windows Security, System and Application event "
+        "logs; Linux auth and syslog; firewall logs).",
+        "- **Small organisation** (`examples/logs-small-org.yaml`): the minimal organisation "
+        "plus Windows process creation with command lines, PowerShell script block logging, "
+        "and Linux auditd.",
+        "",
+        "Both log files are written once, in Sigma's words, and used unchanged for all three "
+        "rule sets. Elastic and Splunk rules' data sources are translated into Sigma's words "
+        "first (`advisorygap/datasource_map.py`), so each column describes the same "
+        "organisation.",
+        "",
+        "| Rule set | Rules read | Commit | Date |",
         "|---|---|---|---|",
+    ]
+    for info in infos:
+        lines.append(
+            f"| {FORMAT_LABEL[info.rule_format]} | {info.rule_count:,} "
+            f"| `{info.commit or '-'}` | {info.commit_date or '-'} |"
+        )
+
+    lines += [
+        "",
+        "## Scores",
+        "",
+        "Techniques covered out of techniques the advisory names.",
+        "",
+        "| Advisory | Rule set | Rules only | Minimal org | Small org |",
+        "|---|---|---|---|---|",
     ]
     for advisory_id in advisory_ids:
         for fmt in formats:
@@ -103,19 +170,104 @@ def render(cells: list[Cell]) -> str:
             if cell is None:
                 continue
             lines.append(
-                f"| {advisory_id} | {fmt} | {_fmt_score(cell.rules_only_score)} "
-                f"| {_fmt_score(cell.with_logs_score)} |"
+                f"| {advisory_id} | {FORMAT_LABEL[fmt]} | {_score(cell.rules_only)} "
+                f"| {_score(cell.minimal)} | {_score(cell.small_org)} |"
             )
-    lines.append("")
-    lines.append(
-        "Rules-only and with-logs numbers are not comparable *across* rule formats as a "
-        "verdict on which ecosystem is \"better\" - each format's small-org log file "
-        "(`examples/logs-small-org.yaml` for Sigma, `examples/logs-small-org-{elastic,splunk}.yaml` for the others) was built independently "
-        "from that format's own most common log sources, not from one shared, matched "
-        "organisation profile across all three SIEMs. They're useful for comparing "
-        "*within* a format, across advisories, and for the shape of each drop (rules-only "
-        "to with-logs), not for crowning a winner between Sigma, Elastic, and Splunk."
-    )
+
+    lines += [
+        "",
+        "## What the small organisation's extra logs make detectable",
+        "",
+        "Techniques that are `rule_no_log` for the minimal organisation but `covered` for "
+        "the small organisation: a rule exists, and it can only fire once process creation, "
+        "PowerShell script logging or auditd is collected.",
+        "",
+        "| Advisory | Technique | Name | Rule sets |",
+        "|---|---|---|---|",
+    ]
+    for advisory_id in advisory_ids:
+        gained: dict[str, list[str]] = {}
+        for fmt in formats:
+            cell = by_key.get((advisory_id, fmt))
+            if cell is None:
+                continue
+            for tid in _ids_with(cell.minimal, Status.RULE_NO_LOG) & _covered_ids(cell.small_org):
+                gained.setdefault(tid, []).append(FORMAT_LABEL[fmt])
+        for tid in sorted(gained):
+            lines.append(f"| {advisory_id} | {tid} | {names[tid]} | {', '.join(gained[tid])} |")
+        if not gained:
+            lines.append(f"| {advisory_id} | - | none | - |")
+
+    lines += [
+        "",
+        "## Rules that need logs even the small organisation doesn't collect",
+        "",
+        "Techniques still `rule_no_log` for the small organisation in every rule set that "
+        "has a rule for them: rules exist, but only for log sources the small-organisation "
+        "file doesn't list.",
+        "",
+        "| Advisory | Technique | Name | Rule sets with a rule |",
+        "|---|---|---|---|",
+    ]
+    for advisory_id in advisory_ids:
+        stuck: dict[str, list[str]] = {}
+        blocked_somewhere: dict[str, bool] = {}
+        for fmt in formats:
+            cell = by_key.get((advisory_id, fmt))
+            if cell is None:
+                continue
+            for r in cell.small_org.results:
+                if r.status == Status.RULE_NO_LOG:
+                    stuck.setdefault(r.technique.id, []).append(FORMAT_LABEL[fmt])
+                elif r.status == Status.COVERED:
+                    blocked_somewhere[r.technique.id] = True
+        rows = sorted(t for t in stuck if not blocked_somewhere.get(t))
+        for tid in rows:
+            lines.append(f"| {advisory_id} | {tid} | {names[tid]} | {', '.join(stuck[tid])} |")
+        if not rows:
+            lines.append(f"| {advisory_id} | - | none | - |")
+
+    lines += [
+        "",
+        "## No public rule at all",
+        "",
+        "Techniques with no stable rule in any of the rule sets run.",
+        "",
+        "| Advisory | Technique | Name |",
+        "|---|---|---|",
+    ]
+    for advisory_id in advisory_ids:
+        sets = [
+            _ids_with(by_key[(advisory_id, f)].rules_only, Status.NOT_COVERED)
+            for f in formats if (advisory_id, f) in by_key
+        ]
+        none_anywhere = sorted(set.intersection(*sets)) if sets else []
+        for tid in none_anywhere:
+            lines.append(f"| {advisory_id} | {tid} | {names[tid]} |")
+        if not none_anywhere:
+            lines.append(f"| {advisory_id} | - | none |")
+
+    lines += [
+        "",
+        "## How to read this",
+        "",
+        "- A covered technique has a rule *tagged* with it and the log that rule needs. "
+        "That is not proof the rule works: tags are the rule author's claim (see "
+        "`docs/method.md`).",
+        "- The minimal organisation is an upper bound. Matching works on log sources, not "
+        "event IDs, so every rule that reads the Windows Security log counts, including "
+        "rules for events a default audit policy doesn't record (such as object access, "
+        "4663, or detailed file share, 5145).",
+        "- Firewall: the generic `category: firewall` entry matches only vendor-neutral "
+        "firewall rules. Almost every firewall rule in all three sets is vendor-specific "
+        "(FortiGate, PAN-OS, Cisco and so on), so it needs that vendor listed.",
+        "- Elastic machine-learning and alert-forwarding rules read a model's output or "
+        "another product's alerts, not a log source, so they never count as covered when a "
+        "log file is given. They do count in the rules-only column.",
+        "- The translation from Elastic and Splunk data sources to Sigma's words is a "
+        "hand-written table (`advisorygap/datasource_map.py`). It is a judgment call, "
+        "documented there, and a different table would give somewhat different numbers.",
+    ]
     return "\n".join(lines) + "\n"
 
 
@@ -139,10 +291,9 @@ def main() -> None:
     if not rule_dirs:
         parser.error("pass at least one of --sigma-rules / --elastic-rules / --splunk-rules")
 
-    cells = build_cells(rule_dirs)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(render(cells))
-    print(f"wrote {args.out} ({len(cells)} advisory x rule-format cells)")
+    cells, infos = build_cells(rule_dirs)
+    args.out.write_text(render(cells, infos))
+    print(f"wrote {args.out} ({len(cells)} advisory x rule-set cells)")
 
 
 if __name__ == "__main__":
