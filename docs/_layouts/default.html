@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if page.title %}{{ page.title }} · {% endif %}advisorygap</title>
+<meta name="description" content="{{ site.description }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
+<script>try{var t=localStorage.getItem("ag-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="{{ '/' | relative_url }}">
+      <span class="brand-mark" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
+      advisorygap
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="{{ '/results.html' | relative_url }}"{% if page.url == '/results.html' %} aria-current="page"{% endif %}>Results</a>
+      <a href="{{ '/method.html' | relative_url }}"{% if page.url == '/method.html' %} aria-current="page"{% endif %}>Method</a>
+      <a class="nav-hide-sm" href="{{ '/comparison.html' | relative_url }}"{% if page.url == '/comparison.html' %} aria-current="page"{% endif %}>Comparison</a>
+      <a class="nav-hide-sm" href="https://github.com/lekanjava/advisorygap">GitHub</a>
+      <button class="theme-toggle" type="button" aria-label="Toggle dark mode" data-theme-toggle>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<div class="page-hero"><div class="wrap"><p class="eyebrow">advisorygap docs</p></div></div>
+<main class="prose">
+{{ content }}
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>advisorygap · Apache 2.0</span>
+    <span><a href="{{ '/' | relative_url }}">Home</a> · <a href="{{ '/results.html' | relative_url }}">Results</a> · <a href="{{ '/method.html' | relative_url }}">Method</a> · <a href="{{ '/comparison.html' | relative_url }}">Comparison</a> · <a href="https://github.com/lekanjava/advisorygap">GitHub</a></span>
+  </div>
+</footer>
+<script src="{{ '/assets/site.js' | relative_url }}"></script>
+</body>
+</html>

@@ -1,3 +1,8 @@
 title: advisorygap
 description: Which techniques in a government security advisory can your rules and your logs actually detect?
-theme: jekyll-theme-cayman
+# No theme: docs/_layouts/default.html and docs/assets/site.css style every page.
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default

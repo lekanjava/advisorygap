@@ -1,0 +1,272 @@
+---
+layout: null
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>advisorygap · detection gaps against government advisories</title>
+<meta name="description" content="Of the attacker techniques in a U.S. government security advisory, which can your detection rules and your logs actually detect?">
+<meta property="og:title" content="advisorygap">
+<meta property="og:description" content="Check a CISA advisory's ATT&CK techniques against your Sigma, Elastic or Splunk rules and the logs you actually collect.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
+<script>try{var t=localStorage.getItem("ag-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="{{ '/' | relative_url }}">
+      <span class="brand-mark" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
+      advisorygap
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="{{ '/results.html' | relative_url }}">Results</a>
+      <a href="{{ '/method.html' | relative_url }}">Method</a>
+      <a class="nav-hide-sm" href="{{ '/comparison.html' | relative_url }}">Comparison</a>
+      <a class="nav-hide-sm" href="https://github.com/lekanjava/advisorygap">GitHub</a>
+      <button class="theme-toggle" type="button" aria-label="Toggle dark mode" data-theme-toggle>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Open-source detection-gap checker</p>
+      <h1>Your rules exist. <span class="hl">Can they fire?</span></h1>
+      <p class="lede">Of the attacker techniques in a U.S. government security advisory, which can your detection rules <em>and</em> your logs actually detect? advisorygap checks a CISA advisory against your Sigma, Elastic or Splunk rules and the log sources you really collect.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#quick-start">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          Get started
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/lekanjava/advisorygap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>
+          View on GitHub
+        </a>
+        <a class="btn btn-ghost" href="#results">See the results</a>
+      </div>
+      <div class="chips">
+        <span class="chip">3 CISA advisories</span>
+        <span class="chip">Sigma · Elastic · Splunk</span>
+        <span class="chip">Python 3.11+</span>
+        <span class="chip">Apache 2.0</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Headline numbers -->
+  <section class="block">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>The finding, in three numbers</h2>
+        <p>Across three public rule sets and three CISA joint advisories, the share of each advisory's ATT&amp;CK techniques that can be detected:</p>
+      </div>
+      <div class="grid grid-3">
+        <div class="card stat">
+          <div class="stat-value">73–100%</div>
+          <p class="stat-label">have a public rule</p>
+          <p class="stat-note">Rules only: at least one stable rule is tagged with the technique.</p>
+        </div>
+        <div class="card stat">
+          <div class="stat-value">21–58%</div>
+          <p class="stat-label">can fire with default logs</p>
+          <p class="stat-note">A minimal organisation: only the logs Windows, Linux and a firewall keep out of the box.</p>
+        </div>
+        <div class="card stat">
+          <div class="stat-value">58–100%</div>
+          <p class="stat-label">with three more log sources</p>
+          <p class="stat-note">Add process creation with command lines, PowerShell script logging and Linux auditd.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="block">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>How it works</h2>
+        <p>Three inputs, one question per technique: is there a rule, and can it see anything?</p>
+      </div>
+      <div class="grid grid-3">
+        <div class="card">
+          <div class="step-num">1</div>
+          <h3>The advisory</h3>
+          <p>The ATT&amp;CK techniques a CISA joint advisory names, copied by hand with the page each one appears on, and validated against MITRE ATT&amp;CK.</p>
+        </div>
+        <div class="card">
+          <div class="step-num">2</div>
+          <h3>Your rules</h3>
+          <p>A folder of Sigma, Elastic or Splunk detection rules. Deprecated rules are skipped, experimental ones counted separately, sub-techniques roll up to their parent.</p>
+        </div>
+        <div class="card">
+          <div class="step-num">3</div>
+          <h3>Your logs</h3>
+          <p>A short file listing the log sources you actually collect, in Sigma's words. One file works for all three rule formats.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Statuses -->
+  <section class="block">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Every technique gets one of four statuses</h2>
+        <p>Plus a coverage score, and a one-page report in Markdown or HTML that says which log to switch on next.</p>
+      </div>
+      <div class="grid grid-4">
+        <div class="card status-card" style="--status: var(--good)">
+          <div class="status-pill"><span class="status-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12 10 17 19 7"/></svg></span>covered</div>
+          <p>A stable rule exists, and the log it needs is collected.</p>
+        </div>
+        <div class="card status-card featured" style="--status: var(--serious)">
+          <div class="status-pill"><span class="status-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><line x1="12" y1="6" x2="12" y2="13"/><line x1="12" y1="18" x2="12" y2="18.5"/></svg></span>rule_no_log <span class="tag-key">the point</span></div>
+          <p>A rule exists, but none of its logs are collected. <strong>It can never fire.</strong></p>
+        </div>
+        <div class="card status-card" style="--status: var(--warning)">
+          <div class="status-pill"><span class="status-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><line x1="6" y1="12" x2="18" y2="12"/></svg></span>rule_low_quality_log</div>
+          <p>A rule exists and its log is collected, but on too few devices. Optional.</p>
+        </div>
+        <div class="card status-card" style="--status: var(--critical)">
+          <div class="status-pill"><span class="status-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><line x1="7" y1="7" x2="17" y2="17"/><line x1="17" y1="7" x2="7" y2="17"/></svg></span>not_covered</div>
+          <p>No stable rule is tagged with this technique at all.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Results -->
+  <section class="block" id="results">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Results: three rule sets, three advisories</h2>
+        <p>Techniques covered for each advisory, checked three ways. Hover or focus a bar for the exact count.</p>
+      </div>
+      <ul class="legend" aria-label="Legend">
+        <li><span class="swatch" style="background: var(--ord-1)"></span>Minimal organisation (default logs)</li>
+        <li><span class="swatch" style="background: var(--ord-2)"></span>Small organisation (+ process creation, PowerShell, auditd)</li>
+        <li><span class="swatch" style="background: var(--ord-3)"></span>Rules only</li>
+      </ul>
+      <div id="results-chart"></div>
+      <noscript><p>The chart needs JavaScript; the same numbers are in the table below.</p></noscript>
+
+      <details class="table-view">
+        <summary>Show as a table</summary>
+        <table>
+          <thead><tr><th>Advisory</th><th>Rule set</th><th>Rules only</th><th>Minimal org</th><th>Small org</th></tr></thead>
+          <tbody>
+            <tr><td>AA24-038A (67)</td><td>SigmaHQ</td><td>56</td><td>22</td><td>49</td></tr>
+            <tr><td>AA24-038A (67)</td><td>Elastic</td><td>49</td><td>16</td><td>44</td></tr>
+            <tr><td>AA24-038A (67)</td><td>Splunk</td><td>51</td><td>14</td><td>48</td></tr>
+            <tr><td>AA23-144A (19)</td><td>SigmaHQ</td><td>17</td><td>11</td><td>17</td></tr>
+            <tr><td>AA23-144A (19)</td><td>Elastic</td><td>19</td><td>9</td><td>19</td></tr>
+            <tr><td>AA23-144A (19)</td><td>Splunk</td><td>19</td><td>5</td><td>17</td></tr>
+            <tr><td>AA23-129A (48)</td><td>SigmaHQ</td><td>39</td><td>14</td><td>36</td></tr>
+            <tr><td>AA23-129A (48)</td><td>Elastic</td><td>40</td><td>12</td><td>32</td></tr>
+            <tr><td>AA23-129A (48)</td><td>Splunk</td><td>37</td><td>13</td><td>28</td></tr>
+          </tbody>
+        </table>
+      </details>
+
+      <div class="callout">
+        <strong>The living-off-the-land advisory shows it most clearly.</strong>
+        AA23-144A's techniques are built-in admin tools (WMIC, PowerShell, the command prompt). Rules exist for 89–100% of them, but only 26–58% can fire without process-creation logs.
+        Rule sets: SigmaHQ <code>ddf1d4f</code>, Elastic <code>519d983</code>, Splunk <code>b7a859c</code> (27–28 Nov 2026).
+        <a href="{{ '/results.html' | relative_url }}">Technique-by-technique results →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick start -->
+  <section class="block" id="quick-start">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Quick start</h2>
+        <p>Install it, clone a rule set, point it at an advisory.</p>
+      </div>
+      <div class="grid grid-2">
+        <div class="code-wrap">
+<pre class="code" id="code-install"><span class="c"># install</span>
+git clone https://github.com/lekanjava/advisorygap.git
+cd advisorygap
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+
+<span class="c"># a rule set to check</span>
+git clone --depth 1 https://github.com/SigmaHQ/sigma.git ../sigma</pre>
+          <button class="copy-btn" type="button" data-copy="code-install">Copy</button>
+        </div>
+        <div class="code-wrap">
+<pre class="code" id="code-run"><span class="k">advisorygap</span> \
+  --advisory advisories/aa24-038a.yaml \
+  --rules ../sigma/rules \
+  --logs examples/logs-small-org.yaml \
+  --out report.html
+
+<span class="c"># AA24-038A: 49/67 techniques covered (73%)</span>
+<span class="c">#   [logs: examples/logs-small-org.yaml] -> report.html</span></pre>
+          <button class="copy-btn" type="button" data-copy="code-run">Copy</button>
+        </div>
+      </div>
+      <p style="color: var(--text-2); margin-top: 16px;">Use <code>--rules-format elastic</code> or <code>splunk</code> for those rule sets, drop <code>--logs</code> for a rules-only score, and add <code>--navigator-layer layer.json</code> for an ATT&amp;CK Navigator layer. The <a href="https://github.com/lekanjava/advisorygap#readme">README</a> documents every option and file format.</p>
+    </div>
+  </section>
+
+  <!-- Different -->
+  <section class="block">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>How it differs from existing tools</h2>
+        <p>DeTT&amp;CT and ATT&amp;CK Navigator show coverage, but they do not start from a government advisory or check rules against the logs a team actually collects. advisorygap does both. DeTT&amp;CT does things advisorygap doesn't, such as its five-part data-quality score.</p>
+      </div>
+      <div class="grid grid-3">
+        <div class="card"><h3>Starts from the advisory</h3><p>Every technique traces to a page in a named CISA document, with differences from MITRE's own lists written down, not merged.</p></div>
+        <div class="card"><h3>Reads real rule files</h3><p>Statuses are computed from public rule repositories, not scored by hand, so anyone can re-run them as the rules change.</p></div>
+        <div class="card"><h3>Checks your logs</h3><p>A rule only counts if the log it needs is collected, and the report names the log that would close each gap.</p></div>
+      </div>
+      <p style="margin-top: 16px;"><a href="{{ '/comparison.html' | relative_url }}">Read the full comparison →</a> · <a href="{{ '/method.html' | relative_url }}">Method and limits →</a></p>
+    </div>
+  </section>
+
+  <!-- Cite -->
+  <section class="block">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Cite it</h2>
+        <p>Use GitHub's “Cite this repository” button, or:</p>
+      </div>
+      <div class="code-wrap" style="max-width: 760px;">
+<pre class="code" id="code-cite">@software{akande_advisorygap,
+  author  = {Akande, Olamilekan Jamiu},
+  title   = {advisorygap: a detection-gap checker for security advisories},
+  version = {0.2.0},
+  year    = {2026},
+  license = {Apache-2.0},
+  url     = {https://github.com/lekanjava/advisorygap}
+}</pre>
+        <button class="copy-btn" type="button" data-copy="code-cite">Copy</button>
+      </div>
+      <p style="color: var(--text-2); margin-top: 16px;">Coverage is not detection: a rule tagged with a technique is its author's claim, not proof it works. See the <a href="{{ '/method.html' | relative_url }}">limits</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>advisorygap · Apache 2.0</span>
+    <span><a href="{{ '/results.html' | relative_url }}">Results</a> · <a href="{{ '/method.html' | relative_url }}">Method</a> · <a href="{{ '/comparison.html' | relative_url }}">Comparison</a> · <a href="https://github.com/lekanjava/advisorygap">GitHub</a></span>
+  </div>
+</footer>
+<script src="{{ '/assets/site.js' | relative_url }}"></script>
+</body>
+</html>
