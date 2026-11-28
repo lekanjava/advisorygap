@@ -1,11 +1,11 @@
-# gapcheck
+# advisorygap
 
 A detection-gap checker. It answers one question for a security team: of the attacker
 techniques named in a security advisory, which can your rules and your logs actually
 detect?
 
 Given an advisory's ATT&CK techniques, a folder of detection rules, and (optionally) a
-list of the log sources your organisation collects, `gapcheck` marks every technique:
+list of the log sources your organisation collects, `advisorygap` marks every technique:
 
 - **covered** - a rule exists, and its log source is collected (or no log file was given)
 - **rule_low_quality_log** - a rule exists, a log source is collected, but it's rated
@@ -14,7 +14,7 @@ list of the log sources your organisation collects, `gapcheck` marks every techn
 - **not_covered** - no rule exists at all
 
 The middle status is the point of the tool: plenty of organisations own rules that can
-never fire because the logs they need aren't collected. `gapcheck` starts from a real
+never fire because the logs they need aren't collected. `advisorygap` starts from a real
 government advisory and checks rules against the logs a team actually has, rather than
 reporting coverage in the abstract the way DeTT&CT or ATT&CK Navigator do.
 
@@ -34,7 +34,7 @@ Point it at an advisory file, a folder of detection rules, and (optionally) a lo
 file:
 
 ```sh
-gapcheck \
+advisorygap \
   --advisory advisories/aa24-038a.yaml \
   --rules /path/to/sigma/rules \
   --logs examples/logs-small-org.yaml \
@@ -61,7 +61,7 @@ which four it still doesn't.
 
 Add `--navigator-layer report.layer.json` to also write an
 [ATT&CK Navigator](https://github.com/mitre-attack/attack-navigator) layer JSON file,
-coloring each technique by its gapcheck status - open it in Navigator alongside (or
+coloring each technique by its advisorygap status - open it in Navigator alongside (or
 instead of) the Markdown/HTML report. See `docs/comparison.md` for how this relates to
 a DeTT&CT-produced layer.
 
@@ -71,7 +71,7 @@ file) - not always latest, since technique IDs get revoked/merged between releas
 
 ```sh
 python scripts/fetch_attack_data.py --version 14.1   # aa24-038a.yaml used ATT&CK v14
-gapcheck --advisory advisories/aa24-038a.yaml --rules ... --out report.html \
+advisorygap --advisory advisories/aa24-038a.yaml --rules ... --out report.html \
   --attack-data data/enterprise-attack-v14.1.json
 ```
 
@@ -152,7 +152,7 @@ those repos change. Two things stand out that a single-format result wouldn't sh
   100%) but drops hard on AA23-129A (83% to 79% is misleadingly small in percentage terms -
   look at Splunk's 77% to 58% on the same advisory instead). This is sensitive to how
   representative each format's `examples/logs-small-org-*.yaml` file actually is of a real
-  org, which is a property of the example file, not of gapcheck's matching logic.
+  org, which is a property of the example file, not of advisorygap's matching logic.
 
 See the file itself for the important caveat on why these numbers aren't a fair
 cross-format "which SIEM is better" comparison.
@@ -162,10 +162,10 @@ cross-format "which SIEM is better" comparison.
 See [`docs/method.md`](docs/method.md): how the matching and sub-technique rollup work,
 and why a rule's ATT&CK tag is a claim and not proof of detection.
 
-See [`docs/comparison.md`](docs/comparison.md) for how gapcheck relates to
+See [`docs/comparison.md`](docs/comparison.md) for how advisorygap relates to
 [DeTT&CT](https://github.com/rabobank-cdc/DeTTECT) and
 [ATT&CK Navigator](https://github.com/mitre-attack/attack-navigator) - written plainly
-about what gapcheck doesn't do that DeTT&CT's own manual scoring model does.
+about what advisorygap doesn't do that DeTT&CT's own manual scoring model does.
 
 ## Tests
 

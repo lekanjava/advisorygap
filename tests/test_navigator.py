@@ -1,11 +1,11 @@
 import json
 from pathlib import Path
 
-from gapcheck.advisory import load_advisory
-from gapcheck.logs import load_log_sources
-from gapcheck.match import run_match
-from gapcheck.navigator import build_layer, write_layer
-from gapcheck.sigma_reader import read_rules
+from advisorygap.advisory import load_advisory
+from advisorygap.logs import load_log_sources
+from advisorygap.match import run_match
+from advisorygap.navigator import build_layer, write_layer
+from advisorygap.sigma_reader import read_rules
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -53,7 +53,7 @@ def test_layer_colors_distinguish_rule_no_log_with_logs():
 
 
 def test_technique_entries_have_no_tactic_field():
-    # gapcheck doesn't track which tactic a technique was invoked under;
+    # advisorygap doesn't track which tactic a technique was invoked under;
     # omitting "tactic" makes Navigator apply the color under every tactic
     # column the technique appears in, which is what's wanted here.
     advisory, rules = _load()

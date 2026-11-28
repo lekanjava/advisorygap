@@ -19,10 +19,10 @@ Log file collects only windows/process_creation and windows/ps_script.
 """
 from pathlib import Path
 
-from gapcheck.advisory import load_advisory
-from gapcheck.logs import load_log_sources
-from gapcheck.match import Status, run_match
-from gapcheck.sigma_reader import read_rules
+from advisorygap.advisory import load_advisory
+from advisorygap.logs import load_log_sources
+from advisorygap.match import Status, run_match
+from advisorygap.sigma_reader import read_rules
 
 FIXTURES = Path(__file__).parent / "fixtures"
 

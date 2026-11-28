@@ -1,5 +1,5 @@
 # Log sources a typical small organisation collects, in Splunk's own
-# vocabulary (see gapcheck/splunk_reader.py): product from the rule's own
+# vocabulary (see advisorygap/splunk_reader.py): product from the rule's own
 # `product` list, category from `data_source`, service from the rule's own
 # top-level `category` field ("endpoint", "network", etc).
 #

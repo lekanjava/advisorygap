@@ -1,11 +1,11 @@
 cff-version: 1.2.0
-message: "If you use gapcheck, please cite it as below."
-title: "gapcheck: a detection-gap checker for security advisories"
+message: "If you use advisorygap, please cite it as below."
+title: "advisorygap: a detection-gap checker for security advisories"
 type: software
 version: 0.1.0
 date-released: 2026-11-16
 license: Apache-2.0
-repository-code: "https://github.com/lekanjava/gapcheck"
+repository-code: "https://github.com/lekanjava/advisorygap"
 authors:
   - given-names: "Olamilekan Jamiu"
     family-names: "Akande"

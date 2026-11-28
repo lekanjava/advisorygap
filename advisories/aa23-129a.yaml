@@ -13,7 +13,7 @@
 # but T0840 is an ATT&CK for ICS technique, not Enterprise, despite the
 # advisory's own claim just above the table to be using "the MITRE ATT&CK for
 # Enterprise framework" exclusively. This project's ATT&CK data loader
-# (gapcheck/attack_data.py) only parses the Enterprise matrix, and T0840
+# (advisorygap/attack_data.py) only parses the Enterprise matrix, and T0840
 # cannot validate against it - including it would either break validation for
 # a reason unrelated to transcription accuracy, or require silently treating
 # it as Enterprise when it isn't. Recorded here rather than dropped quietly:

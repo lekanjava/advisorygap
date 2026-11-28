@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "gapcheck"
+name = "advisorygap"
 version = "0.1.0"
 description = "Checks which ATT&CK techniques in a security advisory your detection rules and logs can actually cover"
 readme = "README.md"
@@ -19,10 +19,10 @@ dependencies = [
 dev = ["pytest>=8.0"]
 
 [project.scripts]
-gapcheck = "gapcheck.cli:main"
+advisorygap = "advisorygap.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["gapcheck*"]
+include = ["advisorygap*"]
 
 [tool.setuptools.package-data]
-gapcheck = ["templates/*.j2"]
+advisorygap = ["templates/*.j2"]

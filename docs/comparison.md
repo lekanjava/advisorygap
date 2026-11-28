@@ -1,7 +1,7 @@
-# gapcheck vs. DeTT&CT and ATT&CK Navigator
+# advisorygap vs. DeTT&CT and ATT&CK Navigator
 
 Both tools pre-date this project by years and solve related but different problems.
-This is where gapcheck sits relative to them, written honestly about what gapcheck
+This is where advisorygap sits relative to them, written honestly about what advisorygap
 doesn't do rather than claiming to replace either.
 
 ## What each tool actually is
@@ -35,27 +35,27 @@ itself.) DeTT&CT can also score across just a threat group's technique subset
 (`dettect.py g`, with a custom group YAML), producing a Navigator layer scoped to that
 group rather than the whole matrix.
 
-## Where gapcheck differs
+## Where advisorygap differs
 
-**gapcheck's status is computed, not judged.** `covered` / `rule_no_log` /
+**advisorygap's status is computed, not judged.** `covered` / `rule_no_log` /
 `not_covered` comes directly from parsing real rule files (Sigma, Elastic, Splunk) and
 a log-source file - no analyst decides a number. Re-running it after a rule-set update
 or a new advisory costs nothing; a DeTT&CT YAML file has to be hand-maintained by
 whoever's tracking it.
 
-**gapcheck's advisory is the specific unit, with provenance.** Each advisory file
+**advisorygap's advisory is the specific unit, with provenance.** Each advisory file
 traces every technique back to a page number in a named source document (see
 `advisories/aa24-038a.yaml`'s header comments for what that provenance caught: real
 discrepancies against MITRE's own published layer for the same actor). DeTT&CT's group
 scoping is the closer analog to this, but it isn't built around a specific report the
-way gapcheck's advisory files are - it maps to "techniques used by this threat actor"
+way advisorygap's advisory files are - it maps to "techniques used by this threat actor"
 in general, not "techniques this specific advisory named, on this specific page."
 
-**gapcheck's log check is narrower than DeTT&CT's, and four-fifths of that is still a
+**advisorygap's log check is narrower than DeTT&CT's, and four-fifths of that is still a
 real limitation.** DeTT&CT's five-dimension data-source quality score covers device
-completeness, data field completeness, timeliness, consistency, and retention. gapcheck
+completeness, data field completeness, timeliness, consistency, and retention. advisorygap
 now models exactly one of those - `device_completeness`, 0-5, using DeTT&CT's own
-percentage bands for the scale (`gapcheck/logs.py`), surfaced as a `rule_low_quality_log`
+percentage bands for the scale (`advisorygap/logs.py`), surfaced as a `rule_low_quality_log`
 status when a collected source is rated below `--min-device-completeness`. The other
 four dimensions - whether the right fields are present, how fresh the data is, how
 consistent collection is, how long it's retained - still aren't tracked at all. A log
@@ -63,13 +63,13 @@ source at 20% device coverage and one at 100% are now distinguishable if rated; 
 the right *fields* are present on either one is not (see `docs/method.md`'s own limits
 section on this).
 
-## What gapcheck adds that neither of them does
+## What advisorygap adds that neither of them does
 
 Neither DeTT&CT nor Navigator reads an actual rule file. DeTT&CT's detection score is
-an analyst's opinion about detection quality; gapcheck's `not_covered` status is a
+an analyst's opinion about detection quality; advisorygap's `not_covered` status is a
 factual claim about whether a rule tagged with that technique exists in a given rule
 set at all, checkable by anyone who clones the same rule repo. That's a narrower
-question than DeTT&CT's detection score asks, but it's one gapcheck can answer without
+question than DeTT&CT's detection score asks, but it's one advisorygap can answer without
 anyone's judgment call, and re-answer automatically as the rule set and advisory list
 both grow - which is how `docs/results.md` was built: generated from real rule sets by
 `scripts/build_results_table.py`, not hand-scored.
@@ -78,12 +78,12 @@ both grow - which is how `docs/results.md` was built: generated from real rule s
 
 `--navigator-layer <path>` writes a Navigator-compatible layer JSON file alongside the
 report: `covered`/`rule_no_log`/`not_covered` as three fixed colors, no score or
-gradient (`gapcheck/navigator.py`), per the
+gradient (`advisorygap/navigator.py`), per the
 [v4.5 layer spec](https://github.com/mitre-attack/attack-navigator/blob/main/layers/spec/v4.5/layerformat.md).
-A gapcheck result can be opened and annotated further in the same Navigator a DeTT&CT
+A advisorygap result can be opened and annotated further in the same Navigator a DeTT&CT
 user already has open - the natural interchange point between the two tools.
 
-One deliberate simplification: each technique entry omits `tactic`. gapcheck's advisory
+One deliberate simplification: each technique entry omits `tactic`. advisorygap's advisory
 files record that a technique was named, not which tactic it was invoked under for that
 specific mention, and the v4.5 spec states that when `tactic` is absent "the annotations
 for the technique will appear under every tactic the technique belongs to" - so the

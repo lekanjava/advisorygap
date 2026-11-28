@@ -1,5 +1,5 @@
 # Log sources a typical small organisation collects, in Elastic's own
-# vocabulary: product is always "elastic" (see gapcheck/elastic_reader.py -
+# vocabulary: product is always "elastic" (see advisorygap/elastic_reader.py -
 # Elastic has no separate product axis), category is one index pattern a
 # rule's own `index` list might contain. The patterns below are the most
 # common ones across the real elastic/detection-rules repo (checked

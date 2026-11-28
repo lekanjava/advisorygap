@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from gapcheck.sigma_reader import read_rules
+from advisorygap.sigma_reader import read_rules
 
 FIXTURES = Path(__file__).parent / "fixtures" / "rules"
 

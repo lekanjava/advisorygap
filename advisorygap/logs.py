@@ -6,7 +6,7 @@ e.g. windows / process_creation; Elastic's literal index patterns for
 Elastic rules; Splunk's literal product/data_source strings for Splunk
 rules). A rule can offer more than one acceptable value per axis (e.g. an
 Elastic rule's several index patterns), so a log source "has" a rule's data
-if its own single value is *one of* the rule's - see gapcheck/rules.py.
+if its own single value is *one of* the rule's - see advisorygap/rules.py.
 
 An entry can optionally carry a `device_completeness` score, 0-5, using
 DeTT&CT's own scale and wording for that one dimension of its five-dimension

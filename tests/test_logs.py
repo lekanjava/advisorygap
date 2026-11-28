@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from gapcheck.logs import LogSource, load_log_sources, rule_log_available, rule_log_quality
-from gapcheck.rules import DetectionRule
+from advisorygap.logs import LogSource, load_log_sources, rule_log_available, rule_log_quality
+from advisorygap.rules import DetectionRule
 
 FIXTURES = Path(__file__).parent / "fixtures"
 

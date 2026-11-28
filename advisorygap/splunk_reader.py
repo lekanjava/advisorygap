@@ -9,7 +9,7 @@ list of named sources, e.g. "Sysmon EventID 1"), `product` (a list, e.g.
 "Splunk Enterprise Security"), and `category` (e.g. "endpoint").
 
 Mapped onto this project's product/category/service axes (see
-gapcheck/rules.py for why each is a set):
+advisorygap/rules.py for why each is a set):
   - products:   `product`      (e.g. {"Splunk Enterprise", "Splunk Cloud"})
   - categories: `data_source`  (e.g. {"Sysmon EventID 1"})
   - services:   `category`     (e.g. {"endpoint"}) - Splunk's own top-level

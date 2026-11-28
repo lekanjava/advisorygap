@@ -7,7 +7,7 @@
    and is the tool's ground truth — it is not derived from the rules or from ATT&CK data.
 2. Each **detection rule** - Sigma, [Elastic](https://github.com/elastic/detection-rules),
    or [Splunk](https://github.com/splunk/security_content) - is read into one common shape
-   (`gapcheck/rules.py`'s `DetectionRule`): a `status`, a set of ATT&CK technique IDs, and
+   (`advisorygap/rules.py`'s `DetectionRule`): a `status`, a set of ATT&CK technique IDs, and
    three log-source axes (`product` / `category` / `service`). Rules considered deprecated
    in their own ecosystem are dropped entirely. Rules not yet considered fully mature
    (Sigma's `experimental`, Elastic's `development`/`beta`, anything Splunk's `status`
@@ -28,7 +28,7 @@
 
 A log-source entry can optionally carry a `device_completeness` rating, 0-5, using
 DeTT&CT's own scale for that one dimension of its five-dimension data-source quality
-score (`gapcheck/logs.py`'s own docstring has the exact bands). `--min-device-completeness`
+score (`advisorygap/logs.py`'s own docstring has the exact bands). `--min-device-completeness`
 sets the threshold a matching log source must meet to count as `covered` rather than
 `rule_low_quality_log`; the default, 0, means any collected source counts regardless of
 its rating - the behaviour from before this field existed, unchanged. This models one of
@@ -43,14 +43,14 @@ originally a single-value match. Elastic (a list of index patterns in `rule.inde
 Splunk (a list of named sources in `data_source`) don't have that - a rule can be
 satisfied by *any one of several* log sources. Each `DetectionRule` axis is therefore a
 **set** of acceptable values, and a log source "has" a rule's data if the org's own single
-value for that axis is a member of the rule's set (`gapcheck/logs.py`). For Sigma this
+value for that axis is a member of the rule's set (`advisorygap/logs.py`). For Sigma this
 collapses back to exactly the old single-value behaviour. Each reader's mapping onto the
 three axes is a judgment call, documented in that reader's own docstring:
-`gapcheck/sigma_reader.py`, `gapcheck/elastic_reader.py`, `gapcheck/splunk_reader.py`.
+`advisorygap/sigma_reader.py`, `advisorygap/elastic_reader.py`, `advisorygap/splunk_reader.py`.
 
 ## Navigator layer output
 
-`--navigator-layer <path>` (see `gapcheck/navigator.py`) writes the same per-technique
+`--navigator-layer <path>` (see `advisorygap/navigator.py`) writes the same per-technique
 status as an ATT&CK Navigator v4.5 layer JSON - a fixed color per status, no score or
 gradient. See `docs/comparison.md` for the one simplification this makes (no `tactic`
 field per technique) and why it doesn't change what the layer shows.

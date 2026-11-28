@@ -1,12 +1,12 @@
 """Command-line entry point.
 
-    gapcheck --advisory advisories/aa24-038a.yaml --rules ./sigma/rules \
+    advisorygap --advisory advisories/aa24-038a.yaml --rules ./sigma/rules \
              --logs examples/logs-small-org.yaml --out report.html
 
-    gapcheck --advisory advisories/aa24-038a.yaml --rules ./detection-rules/rules \
+    advisorygap --advisory advisories/aa24-038a.yaml --rules ./detection-rules/rules \
              --rules-format elastic --out report.html
 
-    gapcheck --advisory advisories/aa24-038a.yaml --rules ./sigma/rules \
+    advisorygap --advisory advisories/aa24-038a.yaml --rules ./sigma/rules \
              --out report.html --navigator-layer report.layer.json
 """
 from __future__ import annotations
@@ -33,7 +33,7 @@ READERS = {
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="gapcheck", description="Detection-gap checker")
+    parser = argparse.ArgumentParser(prog="advisorygap", description="Detection-gap checker")
     parser.add_argument("--advisory", required=True, help="path to the advisory YAML file")
     parser.add_argument("--rules", required=True, help="path to a folder of detection rules")
     parser.add_argument(

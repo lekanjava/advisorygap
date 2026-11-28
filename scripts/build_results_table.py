@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds docs/results.md: every advisory in advisories/ x every rule set
-given on the command line x rules-only/with-logs, using gapcheck's own
+given on the command line x rules-only/with-logs, using advisorygap's own
 matching engine directly (not by shelling out to the CLI).
 
 None of the three real rule sets this project tests against (SigmaHQ,
@@ -22,12 +22,12 @@ import argparse
 from dataclasses import dataclass
 from pathlib import Path
 
-from gapcheck.advisory import load_advisory
-from gapcheck.elastic_reader import read_rules as read_elastic_rules
-from gapcheck.logs import load_log_sources
-from gapcheck.match import run_match
-from gapcheck.sigma_reader import read_rules as read_sigma_rules
-from gapcheck.splunk_reader import read_rules as read_splunk_rules
+from advisorygap.advisory import load_advisory
+from advisorygap.elastic_reader import read_rules as read_elastic_rules
+from advisorygap.logs import load_log_sources
+from advisorygap.match import run_match
+from advisorygap.sigma_reader import read_rules as read_sigma_rules
+from advisorygap.splunk_reader import read_rules as read_splunk_rules
 
 ROOT = Path(__file__).resolve().parent.parent
 ADVISORIES_DIR = ROOT / "advisories"

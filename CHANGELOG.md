@@ -2,6 +2,12 @@
 
 ## Unreleased (v0.2 in progress)
 
+### Changed
+
+- Renamed the project from `gapcheck` to `advisorygap` (Python package, CLI command,
+  and GitHub repository), because the `gapcheck` name on PyPI is taken by an unrelated
+  project. v0.1.0 was released under the old name.
+
 ### Added
 
 - `advisories/aa23-144a.yaml`: 19 ATT&CK techniques hand-transcribed from CISA advisory
@@ -18,16 +24,16 @@
 - `scripts/fetch_attack_data.py` now also fetches pre-v14.1 ATT&CK releases, which
   predate the STIX data repo's use of git tags, by falling back to the versioned
   filename on that repo's `master` branch.
-- `gapcheck/rules.py`: a common `DetectionRule` shape every reader produces, with each
+- `advisorygap/rules.py`: a common `DetectionRule` shape every reader produces, with each
   log-source axis as a *set* of acceptable values rather than one value, since Elastic
   and Splunk rules can each be satisfied by several log sources where a Sigma rule only
-  ever has one. `gapcheck/logs.py`'s matching is now set-membership instead of equality
+  ever has one. `advisorygap/logs.py`'s matching is now set-membership instead of equality
   (a no-op change in behaviour for existing Sigma rules and log files).
-- `gapcheck/elastic_reader.py`: reads [elastic/detection-rules](https://github.com/elastic/detection-rules)
+- `advisorygap/elastic_reader.py`: reads [elastic/detection-rules](https://github.com/elastic/detection-rules)
   TOML files (stdlib `tomllib`, no new dependency) - `metadata.maturity`, `rule.index`,
   and the `[[rule.threat]]` / `[[rule.threat.technique]]` / `[[rule.threat.technique.subtechnique]]`
   MITRE mapping.
-- `gapcheck/splunk_reader.py`: reads [splunk/security_content](https://github.com/splunk/security_content)
+- `advisorygap/splunk_reader.py`: reads [splunk/security_content](https://github.com/splunk/security_content)
   YAML detections - `status`, `mitre_attack_id`, `data_source`, `product`, `category`.
 - `--rules-format {sigma,elastic,splunk}` CLI flag (default `sigma`) selects the reader.
 - `examples/logs-small-org-elastic.yaml` and `examples/logs-small-org-splunk.yaml`: the
@@ -39,13 +45,13 @@
 - `docs/comparison.md`: a written comparison against DeTT&CT and ATT&CK Navigator,
   checked against DeTT&CT's actual wiki (its detection/visibility/data-source-quality
   scoring scales) rather than written from memory - including what DeTT&CT does that
-  gapcheck doesn't (its five-dimension data-source quality score; gapcheck's log check
+  advisorygap doesn't (its five-dimension data-source quality score; advisorygap's log check
   is binary, not graded).
-- `gapcheck/navigator.py` and `--navigator-layer <path>`: writes an ATT&CK Navigator
-  v4.5 layer JSON file alongside the report, coloring each technique by its gapcheck
+- `advisorygap/navigator.py` and `--navigator-layer <path>`: writes an ATT&CK Navigator
+  v4.5 layer JSON file alongside the report, coloring each technique by its advisorygap
   status (`covered` / `rule_no_log` / `not_covered`), checked against the real v4.5
   spec rather than written from memory. Each technique entry deliberately omits
-  `tactic`, since gapcheck's advisory files don't record which tactic a technique was
+  `tactic`, since advisorygap's advisory files don't record which tactic a technique was
   invoked under - documented in the module and in `docs/comparison.md`.
 - Graded log-source quality: a log-source entry can carry an optional
   `device_completeness` rating (0-5), using DeTT&CT's own scale and percentage bands
@@ -54,7 +60,7 @@
   `rule_low_quality_log` and `--min-device-completeness` flag (default 0, which
   reproduces the old binary collected/not-collected behaviour exactly, so no existing
   log file or result changes unless the flag is raised). Wired through `match.py`,
-  both report templates, and `gapcheck/navigator.py`'s layer colors/legend. This
+  both report templates, and `advisorygap/navigator.py`'s layer colors/legend. This
   narrows - not closes - the gap `docs/comparison.md` flagged against DeTT&CT: one of
   its five quality dimensions is now modeled, the other four (data field completeness,
   timeliness, consistency, retention) still aren't.
@@ -80,21 +86,21 @@ First release.
 ### Added
 
 - Advisory file format and loader, validating technique IDs against a given MITRE ATT&CK
-  STIX bundle (`gapcheck/advisory.py`, `gapcheck/attack_data.py`).
+  STIX bundle (`advisorygap/advisory.py`, `advisorygap/attack_data.py`).
 - `advisories/aa24-038a.yaml`: 67 ATT&CK techniques hand-transcribed from CISA advisory
   AA24-038A's own Appendix C table (Tables 5-17), with page numbers. Cross-checked against
   MITRE's G1017 (Volt Typhoon) Navigator layer; 14 discrepancies found and documented in
   the file rather than silently merged.
 - Sigma rule reader built on pySigma: extracts ATT&CK tags, status, and log source from
   a folder of rules; drops deprecated rules; tracks experimental rules separately;
-  sub-techniques roll up to their parent technique (`gapcheck/sigma_reader.py`).
+  sub-techniques roll up to their parent technique (`advisorygap/sigma_reader.py`).
 - Log-source file format and matcher, comparing a rule's `product`/`category`/`service`
-  against what an organisation says it collects (`gapcheck/logs.py`).
+  against what an organisation says it collects (`advisorygap/logs.py`).
 - Three-status matching engine - `covered`, `rule_no_log`, `not_covered`
-  (`gapcheck/match.py`).
-- Markdown and HTML report generation (`gapcheck/report.py`).
-- `gapcheck` CLI: `gapcheck --advisory ... --rules ... [--logs ...] --out ...`
-  (`gapcheck/cli.py`).
+  (`advisorygap/match.py`).
+- Markdown and HTML report generation (`advisorygap/report.py`).
+- `advisorygap` CLI: `advisorygap --advisory ... --rules ... [--logs ...] --out ...`
+  (`advisorygap/cli.py`).
 - `scripts/fetch_attack_data.py`: downloads a MITRE ATT&CK STIX bundle, any version.
 - 26 tests, including a ten-rule/five-technique hand-worked example and validation of
   the real AA24-038A advisory against ATT&CK v14.1 (the version the advisory itself used).

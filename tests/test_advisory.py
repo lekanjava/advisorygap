@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from gapcheck.advisory import AdvisoryError, load_advisory
-from gapcheck.attack_data import load_attack_data
+from advisorygap.advisory import AdvisoryError, load_advisory
+from advisorygap.attack_data import load_attack_data
 
 FIXTURES = Path(__file__).parent / "fixtures"
 

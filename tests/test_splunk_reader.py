@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from gapcheck.splunk_reader import read_rules
+from advisorygap.splunk_reader import read_rules
 
 FIXTURES = Path(__file__).parent / "fixtures" / "splunk_rules"
 

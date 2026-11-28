@@ -9,7 +9,7 @@ evaluate `rule.query` against actual log data.
 Elastic has no product/category/service triple like Sigma's. The closest
 analog is `rule.index`, the list of index patterns the rule queries - every
 pattern in that list is treated as an acceptable "category" value (see
-gapcheck/rules.py on why this is a set, not a single value). "product" is
+advisorygap/rules.py on why this is a set, not a single value). "product" is
 fixed to "elastic" so a log-source file can select Elastic rules at all;
 there's no natural third axis, so "service" is always empty.
 

@@ -1,10 +1,10 @@
 from pathlib import Path
 
-from gapcheck.advisory import load_advisory
-from gapcheck.cli import main
-from gapcheck.match import run_match
-from gapcheck.report import render_html, render_markdown
-from gapcheck.sigma_reader import read_rules
+from advisorygap.advisory import load_advisory
+from advisorygap.cli import main
+from advisorygap.match import run_match
+from advisorygap.report import render_html, render_markdown
+from advisorygap.sigma_reader import read_rules
 
 FIXTURES = Path(__file__).parent / "fixtures"
 

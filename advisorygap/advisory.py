@@ -1,4 +1,4 @@
-"""Loads and validates a gapcheck advisory file.
+"""Loads and validates a advisorygap advisory file.
 
 An advisory file is the hand-built ground truth: every ATT&CK technique a
 given advisory names, with the page it was named on.

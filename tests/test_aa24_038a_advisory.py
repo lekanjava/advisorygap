@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from gapcheck.advisory import load_advisory
-from gapcheck.attack_data import load_attack_data
+from advisorygap.advisory import load_advisory
+from advisorygap.attack_data import load_attack_data
 
 ADVISORY = Path(__file__).parent.parent / "advisories" / "aa24-038a.yaml"
 ATTACK_DATA = Path(__file__).parent.parent / "data" / "enterprise-attack-v14.1.json"

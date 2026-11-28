@@ -15,7 +15,7 @@ exists for it (rules-only mode) - rule_no_log and rule_low_quality_log
 cannot occur. If a log-source file is given but min_device_completeness is
 left at its default (0), rule_low_quality_log cannot occur either - any
 collected log source counts, regardless of its device_completeness score
-(gapcheck/logs.py), which is this module's old, pre-grading behaviour.
+(advisorygap/logs.py), which is this module's old, pre-grading behaviour.
 """
 from __future__ import annotations
 
