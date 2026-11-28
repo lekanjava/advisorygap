@@ -276,6 +276,8 @@ thead th, table tr:first-child th { text-align: left; }
 th, td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
 th { font-weight: 600; color: var(--text); background: var(--surface-2); white-space: nowrap; }
 td { color: var(--text); }
+td:first-child { white-space: nowrap; }
+@media (min-width: 720px) { .prose table { display: table; } }
 tbody tr:hover td { background: color-mix(in srgb, var(--surface-2) 60%, transparent); }
 
 /* ---- prose pages ---- */
